@@ -1,0 +1,17 @@
+name: FormulaSeries Capture
+version: "0.1.0"
+slug: formula_capture
+description: Experimental read-only F2 timing capture
+url: https://github.com/Jocke1970/HA-FormulaSeries
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: manual
+init: false
+map:
+  - share:rw
+options:
+  seconds: 60
+schema:
+  seconds: int(30,14400)

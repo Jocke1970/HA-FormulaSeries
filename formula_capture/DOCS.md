@@ -1,0 +1,3 @@
+# FormulaSeries Capture (experimental)
+Start manually with seconds=60 for discovery, then 7200 for an extended capture. The app exits when the configured duration ends. Stop manually if needed. Data is saved under /share/HA-FormulaSeries/captures/f2_<UTC timestamp>/.
+frames.jsonl contains incoming/outgoing JSON frames with connection credentials removed; snapshot.json contains the latest snapshot; timestamped snapshots preserve reconnect history. No Home Assistant API access is requested. No live delta merging yet. Use a single collector and avoid continuous idle capture. Do not publish raw data without checking the provider terms.
