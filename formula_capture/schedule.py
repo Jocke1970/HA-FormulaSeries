@@ -79,13 +79,23 @@ def event_path(root,event):
     # Date + type remains stable for same-day schedule changes.
     return root/"F2"/str(d.year)/(d.date().isoformat()+"_"+event["kind"])
 
+async def read_calendar_body(content, limit=2*1024*1024):
+    """Read to EOF, rejecting an oversized decompressed response."""
+    body = bytearray()
+    async for chunk in content.iter_chunked(65536):
+        if len(body)+len(chunk)>limit:
+            raise ValueError("Calendar too large")
+        body.extend(chunk)
+    if not body.strip().endswith(b"END:VCALENDAR"):
+        raise ValueError("Calendar response missing END:VCALENDAR")
+    return bytes(body)
+
 async def fetch_calendar():
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as client:
         async with client.get(URL) as r:
             r.raise_for_status()
-            raw = await r.content.read(2*1024*1024+1)
-            if len(raw)>2*1024*1024:
-                raise ValueError("Calendar too large")
+            raw = await read_calendar_body(r.content)
+            print("Calendar response:",len(raw),"bytes")
             return parse_ics(raw)
 
 async def sleep(stop,seconds):
@@ -113,7 +123,8 @@ async def automatic(root,stop,run_capture,write_json):
                 print("Calendar updated:",len(events),"sessions")
                 refresh = now+timedelta(hours=1)
             except (aiohttp.ClientError,asyncio.TimeoutError,ValueError,KeyError,TypeError,OSError) as exc:
-                print("Calendar refresh failed; retaining local schedule:",type(exc).__name__)
+                print("Calendar refresh failed; retaining local schedule:",type(exc).__name__,
+                      str(exc).replace("\n"," ")[:250] if isinstance(exc, ValueError) else "")
                 refresh = now+timedelta(minutes=15)
         now = datetime.now(UTC)
         active = []

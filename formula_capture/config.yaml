@@ -1,5 +1,5 @@
 name: FormulaSeries Capture
-version: "0.2.0"
+version: "0.2.1"
 slug: formula_capture
 description: Experimental read-only F2 timing capture
 url: https://github.com/Jocke1970/HA-FormulaSeries
