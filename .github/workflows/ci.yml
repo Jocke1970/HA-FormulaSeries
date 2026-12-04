@@ -12,8 +12,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r formula_capture/requirements.txt
-      - run: python -m py_compile formula_capture/capture.py
+      - run: python -m py_compile formula_capture/capture.py formula_capture/schedule.py
       - run: |
           cd formula_capture
           python -c "from capture import redact, CALLS; assert redact({'G':'secret','M':[{'ConnectionToken':'secret','data':1}]}) == {'M':[{'data':1}]}; assert [c['M'] for c in CALLS] == ['JoinFeeds','GetData2']"
+      - run: cd formula_capture && python -m unittest -v test_schedule
       - run: docker build -t formula-capture-ci formula_capture

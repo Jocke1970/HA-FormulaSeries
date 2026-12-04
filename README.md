@@ -1,9 +1,7 @@
 # HA-FormulaSeries
-Experimental Home Assistant project for Formula 2 timing, with potential F3 and F1 Academy support later.
 
-## Discovery collector
-On Home Assistant OS, add https://github.com/Jocke1970/HA-FormulaSeries#dev as an app repository, install FormulaSeries Capture and configure seconds=60. Start manually and check logs. For race capture, use seconds=7200. Output: /share/HA-FormulaSeries/captures/. Not a HACS integration yet.
+Experimental F2 collector for Home Assistant OS. Add https://github.com/Jocke1970/HA-FormulaSeries#dev to the app store repositories and install FormulaSeries Capture. Start once and enable Start on boot. Auto mode (default) checks the GreenFlag TV F2 ICS calendar hourly, with local cached data and verified Yas Marina 2026 fallback times. It wakes 10 minutes before each pass, captures for up to four hours after scheduled start, and ends 15 minutes after a matching Finalised snapshot. It uses UTC internally and requests a snapshot once per minute during capture. Session type/date must match before saving the canonical snapshot or ending early. Live deltas are recorded, not merged. Actual race session naming and final status are not live verified. Restart resumes incomplete sessions within their window. Manual mode captures for seconds then exits. Switch back to auto and start after manual testing.
 
-The F2 SignalR methods were observed in the public browser client. Live standalone connection, reconnect and HA container build still require verification. Data captures stay local. No live delta merging, official classification or championship data yet. Public visibility is not an open-data license.
+Files: /share/HA-FormulaSeries/captures/F2/<year>/<date>_<session>/ (append-only frames.jsonl, session.json, latest matching snapshot.json, final_snapshot.json when observed, completed.json after grace). Raw snapshots may belong to previous sessions and are timestamped. No auto-delete; monitor disk usage. Calendar cache is local. No HA API access. Third-party feed availability and provider usage terms require review. Not a HACS integration yet.
 
 Release flow: dev -> beta -> main.
