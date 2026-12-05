@@ -6,11 +6,18 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from datetime import timedelta
 import logging
 from .engine import Reader
+from .assets import install_card, CARD_URL
 
 DOMAIN="formula_series"
 _LOGGER=logging.getLogger(__name__)
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    try:
+        changed = await hass.async_add_executor_job(install_card, hass.config.config_dir)
+        if changed:
+            _LOGGER.info("Installed bundled FormulaSeries card: %s", CARD_URL)
+    except OSError:
+        _LOGGER.exception("Could not install bundled FormulaSeries card at %s; timing backend remains available", CARD_URL)
     reader=Reader("/share/HA-FormulaSeries/captures")
     async def update():
         try:

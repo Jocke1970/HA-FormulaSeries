@@ -1,4 +1,4 @@
-/* FormulaSeries timing card 2026.12.0b1 - local Home Assistant data only */
+/* FormulaSeries timing card 2026.12.0b2 - local Home Assistant data only */
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val = v => v === "" || v == null ? "–" : esc(v);
 const age = t => t ? Math.max(0,Math.floor((Date.now()-Date.parse(t))/1000)) : Infinity;

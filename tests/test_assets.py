@@ -1,0 +1,33 @@
+import importlib.util
+from pathlib import Path
+import tempfile
+import unittest
+
+package = Path(__file__).parents[1] / "custom_components/formula_series"
+spec = importlib.util.spec_from_file_location("assets", package / "assets.py")
+assets = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(assets)
+
+
+class CardInstallationTests(unittest.TestCase):
+    def test_first_install_and_idempotence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp)
+            target = config / "www/ha-formulaseries/formula-series-card.js"
+            self.assertTrue(assets.install_card(config))
+            self.assertEqual(target.read_bytes(), (package / "frontend/formula-series-card.js").read_bytes())
+            mtime = target.stat().st_mtime_ns
+            self.assertFalse(assets.install_card(config))
+            self.assertEqual(target.stat().st_mtime_ns, mtime)
+
+    def test_replaces_old_version_without_touching_other_resources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "www/ha-formulaseries/formula-series-card.js"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"old card")
+            unrelated = target.parent / "other.js"
+            unrelated.write_bytes(b"keep")
+            self.assertTrue(assets.install_card(temp))
+            self.assertIn(b"2026.12.0b2", target.read_bytes())
+            self.assertEqual(unrelated.read_bytes(), b"keep")
+            self.assertFalse(list(target.parent.glob(".formula-card-*")))

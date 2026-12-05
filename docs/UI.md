@@ -1,17 +1,16 @@
-# FormulaSeries UI preview 2026.12.0b1
+# FormulaSeries UI preview 2026.12.0b2
 
 The existing capture app stays running. The integration only tails the local JSONL file; it never contacts FIA and never writes to the capture directory.
 
 ## Marketplace (integration category)
-Add Jocke1970/HA-FormulaSeries as a custom integration repository, select the beta release explicitly and restart Core. The dashboard JS file is a separate release asset: place it in /config/www/ha-formulaseries/ and register the permanent resource URL below. The capture app is separate; do not replace it during a race weekend.
+Add Jocke1970/HA-FormulaSeries as a custom integration repository, select the beta release explicitly and restart Core. The dashboard JS file is bundled with the integration. On integration startup it is automatically installed or updated in /config/www/ha-formulaseries/. Register the permanent resource URL below once; no manual file copying on updates. The capture app is separate; do not replace it during a race weekend.
 
 ## Manual installation on HA OS (beta preview)
 From Terminal & SSH (or Studio Code terminal):
 ~~~bash
 git clone --branch beta --single-branch https://github.com/Jocke1970/HA-FormulaSeries.git /tmp/ha-formulaseries-ui
-mkdir -p /config/custom_components /config/www/ha-formulaseries
+mkdir -p /config/custom_components
 cp -r /tmp/ha-formulaseries-ui/custom_components/formula_series /config/custom_components/
-cp /tmp/ha-formulaseries-ui/www/formula-series-card.js /config/www/ha-formulaseries/
 ha core check
 ~~~
 Restart Home Assistant Core if the check passes. Do not stop or update the collector. Add FormulaSeries via Settings > Devices & services > Add integration. Add a dashboard JavaScript module resource: /local/ha-formulaseries/formula-series-card.js (no version query parameter). Add a manual card:
