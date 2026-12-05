@@ -20,7 +20,8 @@ The approved image is in the project conversation; asset import and processing r
 - [ ] Add drivers' and teams' championship tables, with total points, positions, changes and points from the current race weekend.
 - [ ] Obtain official results and championship standings as the authoritative baseline; distinguish provisional live calculations from confirmed results and reconcile penalties or later classification changes.
 - [ ] Cache results and standings by season, round and session, avoiding duplicate points on replay/restart.
-- [ ] Add compact expandable podium, points and championship sections to the dashboard card; keep live timing readable.
+- [ ] Show race points in a dedicated PTS column directly in the existing live timing table after race completion (Sprint and Feature). Hide the column during live running and non-race sessions. Mark provisional points until official classification is confirmed; reconcile subsequent penalties. Keep all existing timing columns. No separate points section is needed.
+- [ ] Add compact expandable podium and championship sections to the dashboard card; keep live timing readable.
 - [ ] Verify against the Yas Marina Sprint and Feature Race captures and official classifications before beta release.
 
 ### Live verification
