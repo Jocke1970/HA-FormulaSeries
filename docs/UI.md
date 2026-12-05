@@ -2,7 +2,10 @@
 
 The existing capture app stays running. The integration only tails the local JSONL file; it never contacts FIA and never writes to the capture directory.
 
-## Install on HA OS (beta preview)
+## Marketplace (integration category)
+Add Jocke1970/HA-FormulaSeries as a custom integration repository, select the beta release explicitly and restart Core. The dashboard JS file is a separate release asset: place it in /config/www/ha-formulaseries/ and register the permanent resource URL below. The capture app is separate; do not replace it during a race weekend.
+
+## Manual installation on HA OS (beta preview)
 From Terminal & SSH (or Studio Code terminal):
 ~~~bash
 git clone --branch beta --single-branch https://github.com/Jocke1970/HA-FormulaSeries.git /tmp/ha-formulaseries-ui

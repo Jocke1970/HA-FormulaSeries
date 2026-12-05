@@ -21,3 +21,39 @@ jobs:
       - run: python -m compileall -q custom_components/formula_series tools
       - run: python -m unittest discover -s tests -v
       - run: node --check www/formula-series-card.js
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+  marketplace:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hacs/action@main
+        with:
+          category: integration
+          ignore: brands
+  bootstrap_release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [capture, hassfest, marketplace]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish first beta only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          VERSION=$(python -c 'import json; print(json.load(open("custom_components/formula_series/manifest.json"))["version"])')
+          [ "$VERSION" = "2026.12.0b1" ] || exit 0
+          BETA=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/beta" --jq .object.sha)
+          [ "$BETA" = "$GITHUB_SHA" ] || { echo "Bootstrap must match beta"; exit 1; }
+          TAG=v2026.12.0b1
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "First beta already published"; exit 0
+          fi
+          gh release create "$TAG" www/formula-series-card.js --repo "$GITHUB_REPOSITORY" --target "$BETA" --title "$TAG" --prerelease --latest=false --notes "First experimental F2 timing integration and dashboard. Collector remains separate. Install beta explicitly; HA runtime testing remains outstanding. See docs/UI.md."
