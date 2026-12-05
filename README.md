@@ -7,3 +7,5 @@ Files: /share/HA-FormulaSeries/captures/F2/<year>/<date>_<session>/ (append-only
 Release flow: dev -> beta -> main.
 
 Install only from beta (testing) or main (stable). The dev branch is exclusively for development and CI. UI installation: see [docs/UI.md](docs/UI.md).
+
+Development plans: [Roadmap](docs/ROADMAP.md).
