@@ -1,4 +1,4 @@
-# FormulaSeries UI preview 0.1.0b1
+# FormulaSeries UI preview 2026.12.0b1
 
 The existing capture app stays running. The integration only tails the local JSONL file; it never contacts FIA and never writes to the capture directory.
 
