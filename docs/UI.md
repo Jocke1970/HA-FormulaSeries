@@ -11,7 +11,7 @@ cp -r /tmp/ha-formulaseries-ui/custom_components/formula_series /config/custom_c
 cp /tmp/ha-formulaseries-ui/www/formula-series-card.js /config/www/ha-formulaseries/
 ha core check
 ~~~
-Restart Home Assistant Core if the check passes. Do not stop or update the collector. Add FormulaSeries via Settings > Devices & services > Add integration. Add a dashboard JavaScript module resource: /local/ha-formulaseries/formula-series-card.js?v=0.1.0b1. Add a manual card:
+Restart Home Assistant Core if the check passes. Do not stop or update the collector. Add FormulaSeries via Settings > Devices & services > Add integration. Add a dashboard JavaScript module resource: /local/ha-formulaseries/formula-series-card.js (no version query parameter). Add a manual card:
 ~~~yaml
 type: custom:formula-series-card
 entity: sensor.formulaseries_f2_timing
