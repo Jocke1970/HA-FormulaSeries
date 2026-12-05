@@ -65,15 +65,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Publish b2
+      - name: Publish b3
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           VERSION=$(python -c 'import json; print(json.load(open("custom_components/formula_series/manifest.json"))["version"])')
-          [ "$VERSION" = "2026.12.0b2" ] || exit 0
-          TAG=v2026.12.0b2
+          [ "$VERSION" = "2026.12.0b3" ] || exit 0
+          TAG=v2026.12.0b3
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             exit 0
           fi
-          gh release create "$TAG" custom_components/formula_series/frontend/formula-series-card.js --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --prerelease --latest=false --notes "Bundle the dashboard card with the integration and install/update it automatically on integration startup. Stable resource URL unchanged. Collector unchanged."
+          gh release create "$TAG" custom_components/formula_series/frontend/formula-series-card.js --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --prerelease --latest=false --notes "Add event-scoped verified FIA driver nationality and team metadata for Yas Marina 2026. Stable resource URL and collector unchanged."

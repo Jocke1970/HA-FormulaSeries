@@ -1,4 +1,4 @@
-# FormulaSeries UI preview 2026.12.0b2
+# FormulaSeries UI preview 2026.12.0b3
 
 The existing capture app stays running. The integration only tails the local JSONL file; it never contacts FIA and never writes to the capture directory.
 
@@ -22,6 +22,8 @@ Verify the exact sensor entity ID in Developer Tools > States. Enable Advanced M
   
 Offline: python tools/replay.py /path/to/frames.jsonl --history. Optional --limit N stops after N log lines. This is a state reconstruction CLI, not an interactive replay UI yet.
 
-Limitations: no championship standings, team/nationality/tyre metadata, official classification or complete first-lap history; grid is derived from the Started transition and may be absent on late capture; clock is the last server value, not extrapolated. Timing state is provisional. No raw FIA captures included in this public repo. UI is experimental; HA runtime still requires installation testing. 
+Limitations: no championship standings, tyre metadata, official classification or complete first-lap history; grid is derived from the Started transition and may be absent on late capture; clock is the last server value, not extrapolated. Timing state is provisional. No raw FIA captures included in this public repo. UI is experimental; HA runtime still requires installation testing. 
 
 Install only from beta or main. Never install from dev.
+
+Driver team and sporting nationality are bundled from FIA Yas Marina document 8 for round 14, 2026 only. Other events show unknown metadata until a verified roster is available. Automatic roster retrieval is not implemented yet.

@@ -10,6 +10,20 @@ spec.loader.exec_module(engine)
 class StateTests(unittest.TestCase):
     def event(self,state,name,args):
         state.apply({"at":"2026-12-05T12:15:00Z","direction":"in","payload":{"M":[{"M":name,"A":args}]}})
+    def test_event_roster(self):
+        s=engine.State()
+        s.details={"Season":"Formula 2 2026","Round":"Round 14","Date":"2026-12-05"}
+        s.drivers={"7":{"driver":{"RacingNumber":"7","TLA":"BEG"},"position":{"Value":"1"}}}
+        row=s.view()["drivers"][0]
+        self.assertEqual(row["nationality"],"SE")
+        self.assertEqual(row["team"],"DAMS Lucas Oil")
+        self.assertEqual(len(engine.ROSTER),22)
+        s.details["Date"]="2027-03-01"
+        self.assertNotIn("team",s.view()["drivers"][0])
+        s.details["Date"]="2026-12-05"
+        s.drivers["7"]["driver"]["TLA"]="OTHER"
+        self.assertNotIn("team",s.view()["drivers"][0])
+
     def test_partial_merge(self):
         s=engine.State()
         self.event(s,"datafeed",["t",0,{"lines":[{"Number":"2","driver":{"RacingNumber":"7","FullName":"Driver"},"position":{"Value":"2"},"sectors":[{"Id":"1","Value":"20.1"},{"Id":"2","Value":"40.2"}]}]}])

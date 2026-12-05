@@ -6,6 +6,45 @@ import json
 from pathlib import Path
 from datetime import datetime, timezone
 
+# FIA Yas Marina 2026, document 8: https://www.fia.com/system/files/decision-document/2026_yas_marina_event_-_f2_entry_list_-_yas_marina_2026.pdf
+ROSTER = {
+    "1": ("SLA", "GB", "Invicta Racing"),
+    "2": ("DUR", "PY", "Invicta Racing"),
+    "3": ("MIY", "JP", "Hitech"),
+    "4": ("BIL", "PL", "Hitech"),
+    "5": ("LEO", "MX", "Campos Racing"),
+    "6": ("TSO", "BG", "Campos Racing"),
+    "7": ("BEG", "SE", "DAMS Lucas Oil"),
+    "8": ("MON", "CO", "DAMS Lucas Oil"),
+    "9": ("MIN", "IT", "MP Motorsport"),
+    "10": ("GOE", "DE", "MP Motorsport"),
+    "11": ("LAC", "IT", "PREMA Racing"),
+    "12": ("BOY", "ES", "PREMA Racing"),
+    "14": ("STE", "NO", "Rodin Motorsport"),
+    "15": ("DUN", "IE", "Rodin Motorsport"),
+    "16": ("TAP", "FI", "ART Grand Prix"),
+    "17": ("INT", "TH", "ART Grand Prix"),
+    "20": ("FIT", "BR", "AIX Racing"),
+    "21": ("PIN", "GB", "AIX Racing"),
+    "22": ("UGO", "US", "Van Amersfoort Racing"),
+    "23": ("VIL", "MX", "Van Amersfoort Racing"),
+    "24": ("VAN", "NL", "TRIDENT"),
+    "25": ("BEN", "GB", "TRIDENT"),
+}
+
+def driver_metadata(details, number, tla):
+    """Match event and driver identity; return no data for other events."""
+    if (str(details.get("Season", "")) != "Formula 2 2026"
+            or str(details.get("Round", "")) != "Round 14"
+            or str(details.get("Date", ""))[:10] not in
+            {"2026-12-04", "2026-12-05", "2026-12-06"}):
+        return {}
+    row = ROSTER.get(str(number))
+    if not row or str(tla).upper() != row[0]:
+        return {}
+    return {"nationality": row[1], "team": row[2]}
+
+
 def merge(old, patch):
     """Null in a delta means no update; arrays of identified entries merge by ID."""
     if patch is None:
@@ -211,6 +250,7 @@ class State:
             stats=self.stats.get(number,{})
             sectors=sorted(r.get("sectors") or [],key=lambda s:as_int(s.get("Id")))
             rows.append({
+                **driver_metadata(self.details, number, driver.get("TLA")),
                 "number":number,"name":driver.get("BroadcastName") or driver.get("FullName") or number,
                 "full_name":driver.get("FullName",""),"tla":driver.get("TLA",""),
                 "position":as_int(field(r,"position"),999),"grid":self.grid.get(number),
