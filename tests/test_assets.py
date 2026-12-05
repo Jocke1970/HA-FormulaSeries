@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -28,6 +29,7 @@ class CardInstallationTests(unittest.TestCase):
             unrelated = target.parent / "other.js"
             unrelated.write_bytes(b"keep")
             self.assertTrue(assets.install_card(temp))
-            self.assertIn(b"2026.12.0b2", target.read_bytes())
+            version = json.loads((package / "manifest.json").read_text())["version"]
+            self.assertIn(version.encode(), target.read_bytes())
             self.assertEqual(unrelated.read_bytes(), b"keep")
             self.assertFalse(list(target.parent.glob(".formula-card-*")))
