@@ -14,6 +14,15 @@
 
 The approved image is in the project conversation; asset import and processing remain to be done.
 
+### Race results and championship standings
+- [ ] Add a podium view for P1–P3 after Sprint and Feature races, including driver flag and team.
+- [ ] Add per-driver points allocation, using the applicable season-specific F2 scoring rules for Sprint, Feature, pole position, fastest lap and any shortened-race or eligibility exceptions; verify against official regulations.
+- [ ] Add drivers' and teams' championship tables, with total points, positions, changes and points from the current race weekend.
+- [ ] Obtain official results and championship standings as the authoritative baseline; distinguish provisional live calculations from confirmed results and reconcile penalties or later classification changes.
+- [ ] Cache results and standings by season, round and session, avoiding duplicate points on replay/restart.
+- [ ] Add compact expandable podium, points and championship sections to the dashboard card; keep live timing readable.
+- [ ] Verify against the Yas Marina Sprint and Feature Race captures and official classifications before beta release.
+
 ### Live verification
 - [ ] Evaluate b3 during the Yas Marina Feature Race on 6 December 2026.
 - [ ] Verify automatic session transition, live timing, driver flags and team names.
