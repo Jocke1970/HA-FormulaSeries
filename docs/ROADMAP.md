@@ -28,6 +28,13 @@ The approved image is in the project conversation; asset import and processing r
 - [ ] Add compact expandable podium and championship sections to the dashboard card; keep live timing readable.
 - [ ] Verify against the Yas Marina Sprint and Feature Race captures and official classifications before beta release.
 
+### Post-finale dashboard layout (next beta)
+- [ ] Move the podium above the timing/results table, visible by default after race completion; follow selected provisional/official classification.
+- [ ] Use a responsive two-column desktop layout: timing/results table on the left, all auxiliary expanders (post-race changes, drivers championship, teams championship, race commentary and future auxiliary sections) in a right-hand sidebar.
+- [ ] Keep the timing table wide enough for all timing columns and PTS; stack the sidebar below the table at narrow widths based on card/container width, not just viewport width.
+- [ ] Preserve independent expander states, table scrolling, classification switching and theme compatibility.
+- [ ] Implement only after the 6 December Feature Race; leave b4 release, beta, main and capture runtime unchanged before the race.
+
 ### Live verification
 - [ ] Evaluate b3 during the Yas Marina Feature Race on 6 December 2026.
 - [ ] Verify automatic session transition, live timing, driver flags and team names.
