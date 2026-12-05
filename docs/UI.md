@@ -1,17 +1,17 @@
-# FormulaSeries UI preview 0.1.0
+# FormulaSeries UI preview 0.1.0b1
 
 The existing capture app stays running. The integration only tails the local JSONL file; it never contacts FIA and never writes to the capture directory.
 
-## Install on HA OS (development preview)
+## Install on HA OS (beta preview)
 From Terminal & SSH (or Studio Code terminal):
 ~~~bash
-git clone --branch dev --single-branch https://github.com/Jocke1970/HA-FormulaSeries.git /tmp/ha-formulaseries-ui
+git clone --branch beta --single-branch https://github.com/Jocke1970/HA-FormulaSeries.git /tmp/ha-formulaseries-ui
 mkdir -p /config/custom_components /config/www/ha-formulaseries
 cp -r /tmp/ha-formulaseries-ui/custom_components/formula_series /config/custom_components/
 cp /tmp/ha-formulaseries-ui/www/formula-series-card.js /config/www/ha-formulaseries/
 ha core check
 ~~~
-Restart Home Assistant Core if the check passes. Do not stop or update the collector. Add FormulaSeries via Settings > Devices & services > Add integration. Add a dashboard JavaScript module resource: /local/ha-formulaseries/formula-series-card.js?v=0.1.0. Add a manual card:
+Restart Home Assistant Core if the check passes. Do not stop or update the collector. Add FormulaSeries via Settings > Devices & services > Add integration. Add a dashboard JavaScript module resource: /local/ha-formulaseries/formula-series-card.js?v=0.1.0b1. Add a manual card:
 ~~~yaml
 type: custom:formula-series-card
 entity: sensor.formulaseries_f2_timing
@@ -21,3 +21,5 @@ Verify the exact sensor entity ID in Developer Tools > States. Enable Advanced M
 Offline: python tools/replay.py /path/to/frames.jsonl --history. Optional --limit N stops after N log lines. This is a state reconstruction CLI, not an interactive replay UI yet.
 
 Limitations: no championship standings, team/nationality/tyre metadata, official classification or complete first-lap history; grid is derived from the Started transition and may be absent on late capture; clock is the last server value, not extrapolated. Timing state is provisional. No raw FIA captures included in this public repo. UI is experimental; HA runtime still requires installation testing. 
+
+Install only from beta or main. Never install from dev.
