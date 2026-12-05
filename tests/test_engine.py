@@ -24,6 +24,38 @@ class StateTests(unittest.TestCase):
         s.drivers["7"]["driver"]["TLA"]="OTHER"
         self.assertNotIn("team",s.view()["drivers"][0])
 
+    def test_results_keep_both_versions(self):
+        rows=[{"number":n,"tla":m[0],"name":m[0],"team":m[2],"position":i,
+               "laps":23,"best":"1:40.000"} for i,(n,m) in enumerate(engine.ROSTER.items(),1)]
+        details={"Season":"Formula 2 2026","Round":"Round 14","Date":"2026-12-05","Session":"Sprint Race"}
+        original=__import__("copy").deepcopy(rows)
+        result=engine.classifications(rows,details,"Finalised")
+        self.assertEqual(rows,original)
+        self.assertEqual(result["provisional"]["rows"][2]["number"],"5")
+        self.assertEqual(result["official"]["rows"][2]["number"],"6")
+        self.assertEqual(result["official"]["rows"][2]["points"],7)
+        self.assertFalse(result["official"]["rows"][-1]["classified"])
+        leon=next(r for r in result["changes"] if r["number"]=="5")
+        self.assertEqual((leon["before"],leon["after"],leon["seconds"],leon["points_delta"]),(3,6,5,-3))
+        bennett=next(r for r in result["changes"] if r["number"]=="25")
+        self.assertEqual(bennett["seconds"],10)
+        self.assertEqual(result["standings"]["drivers"][0]["points"],223)
+        self.assertIsNone(engine.classifications(rows,details,"Started")["official"])
+        details.update(Date="2026-12-06",Session="Feature Race")
+        self.assertIsNone(engine.classifications(rows,details,"Finalised")["provisional"]["rows"][0]["points"])
+        for r in rows: r["laps"]=33
+        feature=engine.classifications(rows,details,"Finalised")
+        self.assertEqual(feature["provisional"]["rows"][0]["points"],25)
+        self.assertIsNone(feature["official"])
+        self.assertEqual(engine.classifications(rows,details,"Finalised"),feature)
+
+    def test_timing_colors(self):
+        self.assertEqual(engine.timing_color("21.2",{"OverallFastest":True,"PersonalFastest":True}),"purple")
+        self.assertEqual(engine.timing_color("21.2",{"OverallFastest":False,"PersonalFastest":True}),"green")
+        self.assertEqual(engine.timing_color("21.2",{"OverallFastest":False,"PersonalFastest":False}),"yellow")
+        self.assertEqual(engine.timing_color("21.2",{}),"")
+        self.assertEqual(engine.timing_color("",{"OverallFastest":True}),"missing")
+
     def test_partial_merge(self):
         s=engine.State()
         self.event(s,"datafeed",["t",0,{"lines":[{"Number":"2","driver":{"RacingNumber":"7","FullName":"Driver"},"position":{"Value":"2"},"sectors":[{"Id":"1","Value":"20.1"},{"Id":"2","Value":"40.2"}]}]}])

@@ -1,4 +1,4 @@
-# FormulaSeries UI preview 2026.12.0b3
+# FormulaSeries UI preview 2026.12.0b4
 
 The existing capture app stays running. The integration only tails the local JSONL file; it never contacts FIA and never writes to the capture directory.
 
@@ -27,3 +27,6 @@ Limitations: no championship standings, tyre metadata, official classification o
 Install only from beta or main. Never install from dev.
 
 Driver team and sporting nationality are bundled from FIA Yas Marina document 8 for round 14, 2026 only. Other events show unknown metadata until a verified roster is available. Automatic roster retrieval is not implemented yet.
+
+## b4 results
+FIA documents 27 and 52 are bundled as separate Sprint classifications for Yas Marina only. Original timing frames and driver rows are unchanged. The card defaults to official when available; the result switch, podium and changes section retain the provisional version. Official post-Sprint championship baseline (5 Dec 2026) is bundled. Feature projection uses only full-distance position points (no fastest-lap bonus or countback); official Feature classification, shortened-race rules and automatic source retrieval are pending. Missing provider timing color flags remain neutral. Branding assets remain on the roadmap.
