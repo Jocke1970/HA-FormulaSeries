@@ -1,0 +1,23 @@
+# FormulaSeries UI preview 0.1.0
+
+The existing capture app stays running. The integration only tails the local JSONL file; it never contacts FIA and never writes to the capture directory.
+
+## Install on HA OS (development preview)
+From Terminal & SSH (or Studio Code terminal):
+~~~bash
+git clone --branch dev --single-branch https://github.com/Jocke1970/HA-FormulaSeries.git /tmp/ha-formulaseries-ui
+mkdir -p /config/custom_components /config/www/ha-formulaseries
+cp -r /tmp/ha-formulaseries-ui/custom_components/formula_series /config/custom_components/
+cp /tmp/ha-formulaseries-ui/www/formula-series-card.js /config/www/ha-formulaseries/
+ha core check
+~~~
+Restart Home Assistant Core if the check passes. Do not stop or update the collector. Add FormulaSeries via Settings > Devices & services > Add integration. Add a dashboard JavaScript module resource: /local/ha-formulaseries/formula-series-card.js?v=0.1.0. Add a manual card:
+~~~yaml
+type: custom:formula-series-card
+entity: sensor.formulaseries_f2_timing
+~~~
+Verify the exact sensor entity ID in Developer Tools > States. Enable Advanced Mode if Resources is hidden. Live state refreshes every two seconds; the latest scheduled capture is selected automatically. Historical raw data remains local. The UI shows the last available session until the next session is detected; waiting is displayed if a new capture still contains the previous session.
+  
+Offline: python tools/replay.py /path/to/frames.jsonl --history. Optional --limit N stops after N log lines. This is a state reconstruction CLI, not an interactive replay UI yet.
+
+Limitations: no championship standings, team/nationality/tyre metadata, official classification or complete first-lap history; grid is derived from the Started transition and may be absent on late capture; clock is the last server value, not extrapolated. Timing state is provisional. No raw FIA captures included in this public repo. UI is experimental; HA runtime still requires installation testing. 

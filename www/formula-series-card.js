@@ -1,0 +1,46 @@
+/* FormulaSeries timing card 0.1.0 - local Home Assistant data only */
+const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val = v => v === "" || v == null ? "–" : esc(v);
+const age = t => t ? Math.max(0,Math.floor((Date.now()-Date.parse(t))/1000)) : Infinity;
+class FormulaSeriesCard extends HTMLElement {
+  constructor(){super();this.attachShadow({mode:"open"});this.expanded=new Set();this.comments=false;this.signature="";this.shadowRoot.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;if(b.dataset.action==="comments")this.comments=!this.comments;else{const n=b.dataset.action;if(this.expanded.has(n))this.expanded.delete(n);else this.expanded.add(n);}this.render(true);});}
+  setConfig(config){this.config={entity:"sensor.formulaseries_f2_timing",...config};this.render(true);}
+  set hass(hass){this._hass=hass;this.render();}
+  getCardSize(){return 10;}
+  static getStubConfig(){return {entity:"sensor.formulaseries_f2_timing"};}
+  sector(row,id){const s=(row.sectors||[]).find(x=>String(x.Id)===String(id));const cl=s?.OverallFastest?"purple":s?.PersonalFastest?"green":"";return '<td class="num '+cl+'">'+val(s?.Value)+'</td>';}
+  render(force=false){
+    if(!this.config||!this._hass)return;
+    const entity=this._hass.states[this.config.entity];
+    if(!entity){this.shadowRoot.innerHTML='<ha-card><div style="padding:16px">FormulaSeries: entity not found: '+esc(this.config.entity)+'</div></ha-card>';return;}
+    const a=entity.attributes||{}, d=a.details||{}, w=a.weather||{}, track=a.track||{}, rows=a.drivers||[];
+    const status=entity.state, waiting=a.matching===false, final=/finalised|finished/i.test(status);
+    const stale=!final&&!waiting&&age(a.last_frame)>60;
+    const sig=JSON.stringify([status,a,stale]);if(!force&&sig===this.signature)return;this.signature=sig;
+    const old=this.shadowRoot.querySelector(".tablewrap"), left=old?.scrollLeft||0, top=old?.scrollTop||0;
+    const flag=String(track.Message||"").toLowerCase();
+    const flagClass=final?"done":flag.includes("red")?"red":/yellow|safety|vsc/.test(flag)?"yellow":flag.includes("clear")||flag.includes("green")?"green":"";
+    const flagText=final?status:waiting?"Waiting":track.Message||status;
+    const title=waiting?(a.expected?.kind||"Next session").replaceAll("_"," "):(d.Session||"Formula 2");
+    const htmlRows=rows.map(r=>{
+      const st=r.status||{}, mark=st.Retired?"RET":st.Stopped?"STOP":st.InPit?"PIT":st.PitOut?"OUT":"";
+      const fast=a.fastest&&r.name===a.fastest.name&&r.best===a.fastest.time;
+      const move=r.grid&&r.position!==999?r.grid-r.position:0;
+      const detail=this.expanded.has(String(r.number))?'<tr class="detail"><td colspan="10"><div class="detailgrid"><div><b>'+esc(r.full_name||r.name)+'</b><br>Grid '+val(r.grid)+' · Pits '+val(r.pits)+'</div><div><b>Best sectors</b><br>'+[1,2,3].map(i=>'S'+i+' '+val((r.best_sectors||[]).find(s=>String(s.Id)===String(i))?.Value)).join(' · ')+'</div><div><b>Speed traps</b><br>'+(r.speeds||[]).map(s=>esc(s.Id)+' '+val(s.Value)).join(' · ')+' km/h</div><div><b>Lap history</b><br>'+val(r.history_count)+' recorded laps</div></div></td></tr>':'';
+      return '<tr class="'+(st.Retired?"retired":"")+'"><td class="position">'+(r.position===999?"–":val(r.position))+(move?'<small class="'+(move>0?"green":"redtext")+'">'+(move>0?"▲":"▼")+Math.abs(move)+'</small>':'')+'</td><td class="driver"><button data-action="'+esc(r.number)+'"><span class="number">'+esc(r.number)+'</span> '+esc(r.name)+' <small>'+esc(mark)+'</small></button></td><td class="num">'+val(r.gap)+'</td><td class="num extra">'+val(r.interval)+'</td><td class="num">'+val(r.last)+'</td><td class="num '+(fast?"purple":"")+'">'+val(r.best)+'</td>'+[1,2,3].map(i=>this.sector(r,i)).join("")+'<td class="num">'+val(r.laps)+'</td></tr>'+detail;
+    }).join("");
+    const weather=[["AIR",w.airtemp,"°C"],["TRACK",w.tracktemp,"°C"],["HUM",w.humidity,"%"],["WIND",w.windspeed,"m/s"]].filter(x=>x[1]!==undefined).map(x=>'<div><span>'+x[0]+'</span><b>'+val(x[1])+' '+x[2]+'</b></div>').join("");
+    this.shadowRoot.innerHTML='<style>:host{display:block;color:var(--primary-text-color)}ha-card{overflow:hidden;background:var(--ha-card-background,var(--card-background-color));border-radius:var(--ha-card-border-radius,14px)}.header{padding:16px 18px 12px;border-top:4px solid #e12835;background:linear-gradient(120deg,rgba(225,40,53,.13),transparent 65%)}.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.brand{font-weight:900;font-size:23px;letter-spacing:-1px;font-style:italic}.brand i{color:#e12835}.muted{color:var(--secondary-text-color);font-size:12px}.session{font-size:21px;font-weight:700;text-transform:capitalize;margin:7px 0}.flag{font-size:12px;font-weight:800;border-radius:4px;background:rgba(127,127,127,.15);padding:5px 9px}.flag.green{background:#187b43;color:white}.flag.yellow{background:#f4c928;color:#1b1b1b}.flag.red{background:#b91c1c;color:white}.flag.done{background:rgba(127,127,127,.22)}.metrics{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}.metrics div{display:flex;flex-direction:column;gap:2px}.metrics span{font-size:10px;letter-spacing:.7px;color:var(--secondary-text-color)}.metrics b{font-size:15px;font-variant-numeric:tabular-nums}.tablewrap{overflow:auto;max-height:65vh;overscroll-behavior:contain}.table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}.table th{position:sticky;top:0;background:var(--card-background-color);text-align:right;font-size:10px;color:var(--secondary-text-color);padding:9px 7px;z-index:1}.table th:nth-child(2){text-align:left}.table td{padding:8px 7px;border-top:1px solid var(--divider-color)}.table tr:nth-child(even){background:rgba(127,127,127,.045)}.position{text-align:center;font-weight:700;min-width:24px}.position small{display:block;font-size:9px}.driver button,.commentbutton{background:none;color:inherit;font:inherit;border:0;cursor:pointer;text-align:left;padding:0}.driver button{font-weight:700}.driver small{color:var(--secondary-text-color);font-size:9px}.number{font-weight:500;display:inline-block;color:var(--secondary-text-color);min-width:19px}.num{text-align:right}.purple{color:#bf70f4;font-weight:700}.green{color:#32a76d;font-weight:700}.redtext{color:#e65252}.retired{opacity:.55}.detailgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;white-space:normal;font-size:11px;padding:8px}.detail{background:rgba(127,127,127,.08)}.notice{padding:16px;color:var(--secondary-text-color)}.warning{padding:8px 16px;color:var(--warning-color,#d89a25)}.footer{padding:12px 16px;border-top:1px solid var(--divider-color)}.commentbutton{width:100%;font-weight:700}.comment{font-size:12px;padding:7px 0;border-bottom:1px solid var(--divider-color)}.fastest{font-size:12px;margin:6px 0 0}.footline{margin-top:8px}.clock{font-variant-numeric:tabular-nums;font-weight:700}@media(max-width:600px){.table td,.table th{padding:7px 5px}.metrics{gap:12px}.extra{display:none}.table{font-size:11px}.header{padding:12px}.brand{font-size:20px}}</style>'+
+      '<ha-card><div class="header"><div class="line"><span class="brand"><i>F2</i> / FORMULASERIES</span><span class="flag '+flagClass+'">'+esc(flagText)+'</span></div><div class="session">'+esc(title)+'</div><div class="line muted"><span>'+esc(d.Race||"")+' '+esc(d.Round||"")+'</span><span class="clock">'+(a.lap?'LAP '+esc(a.lap)+' · ':'')+val(a.clock)+'</span></div><div class="metrics">'+weather+'</div>'+
+      (a.fastest?'<div class="fastest purple">FASTEST LAP · '+esc(a.fastest.name)+' · '+esc(a.fastest.time)+'</div>':'')+'</div>'+
+      (stale?'<div class="warning">No recent frames — connection may be stale.</div>':'')+(a.data_withheld?'<div class="warning">Provider is withholding timing data.</div>':'')+
+      (rows.length?'<div class="tablewrap"><table class="table"><thead><tr><th>POS</th><th>DRIVER</th><th>GAP</th><th class="extra">INT</th><th>LAST</th><th>BEST</th><th>S1</th><th>S2</th><th>S3</th><th>LAP</th></tr></thead><tbody>'+htmlRows+'</tbody></table></div>':'<div class="notice">Waiting for the scheduled session and matching timing data.</div>')+
+      '<div class="footer"><button class="commentbutton" data-action="comments">'+(this.comments?"▾":"▸")+' Race commentary ('+(a.comments||[]).length+')</button>'+
+      (this.comments?(a.comments||[]).slice().reverse().map(c=>'<div class="comment">'+esc(c)+'</div>').join(""):'')+
+      '<div class="line muted footline"><span>'+val(a.frames)+' frames · '+val(a.connection_errors)+' connection errors</span><span>'+(a.capture_complete?"Capture complete":final?"Final data":waiting?"Awaiting data":"Capture active")+'</span></div></div></ha-card>';
+    const nw=this.shadowRoot.querySelector(".tablewrap");if(nw){nw.scrollLeft=left;nw.scrollTop=top;}
+  }
+}
+if(!customElements.get("formula-series-card"))customElements.define("formula-series-card",FormulaSeriesCard);
+window.customCards=window.customCards||[];
+window.customCards.push({type:"formula-series-card",name:"FormulaSeries Timing",description:"F2 live timing from local capture"});
