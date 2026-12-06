@@ -49,6 +49,27 @@ class StateTests(unittest.TestCase):
         self.assertIsNone(feature["official"])
         self.assertEqual(engine.classifications(rows,details,"Finalised"),feature)
 
+    def test_feature_verified_classification(self):
+        rows=[{"number":n,"tla":m[0],"name":m[0],"team":m[2],"position":i,
+               "laps":22,"best":"1:40.000"} for i,(n,m) in enumerate(engine.ROSTER.items(),1)]
+        rows[0]["position"],rows[18]["position"]=19,1
+        details={"Season":"Formula 2 2026","Round":"Round 14","Date":"2026-12-06","Session":"Feature Race"}
+        original=__import__("copy").deepcopy(rows)
+        result=engine.classifications(rows,details,"Finalised")
+        self.assertEqual(rows,original)
+        official=result["official"]
+        self.assertEqual([r["number"] for r in official["rows"][:3]],["15","7","25"])
+        self.assertEqual(official["rows"][-1]["classification_status"],"DSQ")
+        self.assertEqual(official["rows"][-1]["best"],"")
+        self.assertEqual(sum(r["points"] for r in official["rows"]),80)
+        self.assertEqual(official["rows"][8]["points"],3)
+        self.assertTrue(official["rows"][8]["bonus"])
+        self.assertEqual(result["standings"]["drivers"][0]["points"],242)
+        self.assertEqual(next(r for r in result["standings"]["drivers"] if r["name"]=="F. Slater")["points"],7)
+        self.assertIsNone(engine.classifications(rows,details,"Started")["official"])
+        self.assertIsNone(engine.feature_official(rows[:-1]))
+        self.assertEqual(result,engine.classifications(rows,details,"Finalised"))
+
     def test_timing_colors(self):
         self.assertEqual(engine.timing_color("21.2",{"OverallFastest":True,"PersonalFastest":True}),"purple")
         self.assertEqual(engine.timing_color("21.2",{"OverallFastest":False,"PersonalFastest":True}),"green")

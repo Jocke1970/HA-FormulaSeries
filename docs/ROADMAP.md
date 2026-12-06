@@ -120,5 +120,7 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 - [ ] Regression case: Yas Marina 2026 Feature provider Finalised Ugochukwu P1 vs later FIA classification reportedly Dunne P1, Beganovic P2, Bennett P3 following Ugochukwu DSQ. Re-fetch and verify actual FIA documents 55, 70, 72, 73, 74, 75 and publication times before embedding fixtures or claiming official facts. Verify scoring, fastest lap bonus and team standings against documents. Preserve raw capture and existing collector completion logic.
 - [ ] Test delayed publication, amended final result, wrong session/season, missing or malformed document, partial standings, duplicate document, restart, source outage and replay spoiler prevention. Keep historical results available independently of raw-log retention.
 
+- [x] First b6 implementation: manually verified Yas Marina Feature classification and championship standings from FIA docs 73–75, separate from provider timing. DSQ and NC distinct. Generic document discovery, automated extraction and revision persistence remain open; do not imply this fixture is automatic or use it for other rounds.
+
 ## Release rules
 Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.

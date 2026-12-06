@@ -184,6 +184,76 @@ def standings_view(rows, extra=None):
             "driver_source":"https://www.fiaformula2.com/en/standings/2026/drivers",
             "team_source":"https://www.fiaformula2.com/en/standings/2026/teams"}
 
+# Verified against FIA docs 73–75, published 2026-12-06 16:42–16:45 CET.
+FEATURE_OFFICIAL_URL = "https://www.fia.com/system/files/decision-document/2026_yas_marina_event_-_f2_race_2_feature_-_final_classification.pdf"
+FEATURE_DRIVER_URL = "https://www.fia.com/system/files/decision-document/2026_yas_marina_event_-_f2_driver_championship_-_yas_marina_2026.pdf"
+FEATURE_TEAM_URL = "https://www.fia.com/system/files/decision-document/2026_yas_marina_event_-_f2_team_championship_-_yas_marina_2026.pdf"
+# Number, gap, interval, best time, best lap, points.
+FEATURE_OFFICIAL = [
+    ("15","–","–","1:39.957",12,19), ("7","+0.570","+0.570","1:39.629",14,14),
+    ("25","+1.688","+1.118","1:40.434",12,12), ("24","+5.306","+3.618","1:39.962",13,10),
+    ("5","+6.550","+1.244","1:40.125",12,8), ("17","+11.265","+4.715","1:40.518",14,6),
+    ("3","+14.641","+3.376","1:40.327",12,4), ("8","+16.707","+2.066","1:40.168",14,3),
+    ("1","+17.273","+0.566","1:38.980",15,3), ("23","+17.800","+0.527","1:39.934",12,1),
+    ("14","+21.119","+3.319","1:39.828",12,0), ("2","+25.382","+4.263","1:39.428",14,0),
+    ("9","+27.061","+1.679","1:38.976",22,0), ("11","+35.602","+8.541","1:40.712",18,0),
+    ("20","+40.952","+5.350","1:40.524",13,0), ("21","+42.244","+1.292","1:41.207",12,0),
+    ("4","+59.905","+17.661","1:40.541",20,0),
+]
+FEATURE_NC = [("16",6,"2:25.154",5),("10",3,"",0),("6",0,"",0),("12",0,"",0)]
+FEATURE_DRIVER_TOTALS = [
+    ("DUN",242),("TSO",220),("CAM",207),("MIN",183),("LEO",168),("BEG",161),
+    ("STE",118),("VAN",106),("DUR",105),("MAI",94),("MIY",86),("INT",77),
+    ("GOE",56),("BEN",50),("VIL",44),("BIL",36),("MON",34),("FIT",28),
+    ("HER",26),("BOY",21),("VAR",15),("SHI",10),("SLA",7),("YAM",2),
+    ("UGO",2),("LAC",0),("TAP",0),("PIN",0),
+]
+FEATURE_TEAM_TOTALS = [("Campos Racing",388),("Rodin Motorsport",360),("Invicta Racing",319),
+    ("MP Motorsport",239),("DAMS Lucas Oil",201),("ART Grand Prix",171),("TRIDENT",156),
+    ("Hitech",112),("Van Amersfoort Racing",63),("PREMA Racing",51),("AIX Racing",38)]
+
+
+def feature_official(rows):
+    """Manually verified event fixture; never calculate or reapply steward penalties."""
+    by_number = {r["number"]:r for r in rows}
+    if set(by_number)!=set(ROSTER) or any(
+            str(r.get("tla","")).upper()!=ROSTER[n][0] for n,r in by_number.items()):
+        return None
+    if max((r.get("laps",0) for r in rows), default=0)!=22:
+        return None
+    items=[]
+    for pos,(n,gap,interval,best,lap,pts) in enumerate(FEATURE_OFFICIAL,1):
+        r=copy.deepcopy(by_number[n])
+        r.update(position=pos, gap=gap, interval=interval, best=best, best_lap=lap,
+                 laps=22, points=pts, bonus=n=="1", classified=True,
+                 classification_status="classified")
+        items.append(r)
+    for n,laps,best,lap in FEATURE_NC:
+        r=copy.deepcopy(by_number[n])
+        r.update(position=999, gap="DNF", interval="", best=best, best_lap=lap,
+                 laps=laps, points=0, bonus=False, classified=False, classification_status="NC")
+        items.append(r)
+    r=copy.deepcopy(by_number["22"])
+    r.update(position=999,gap="DSQ",interval="",best="",best_lap=0,last="",last_color="",
+             laps=None,sectors=[],best_sectors=[],speeds=[],points=0,bonus=False,
+             classified=False,classification_status="DSQ")
+    items.append(r)
+    return {"rows":items,"source":FEATURE_OFFICIAL_URL,"label":"Official · FIA doc 73",
+            "published_at":"2026-12-06T15:42:00Z","document":73}
+
+
+def feature_official_standings():
+    def table(base, totals):
+        previous={k:(i,n,p) for i,(k,n,p) in enumerate(base,1)}
+        return [{"name":previous[k][1],"position":i,"base_position":previous[k][0],
+                 "points":p,"added":p-previous[k][2],"change":previous[k][0]-i}
+                for i,(k,p) in enumerate(totals,1)]
+    return {"drivers":table(DRIVER_BASELINE,FEATURE_DRIVER_TOTALS),
+            "teams":table([(n,n,p) for n,p in TEAM_BASELINE],FEATURE_TEAM_TOTALS),
+            "projected":False,"note":"Official FIA championship standings · docs 74/75; changes since post-Sprint baseline include pole points.",
+            "driver_source":FEATURE_DRIVER_URL,"team_source":FEATURE_TEAM_URL}
+
+
 def classifications(rows, details, status):
     """Keep original timing rows intact; expose separately labelled classifications."""
     result={"provisional":None,"official":None,"changes":[],"standings":None}
@@ -229,6 +299,18 @@ def classifications(rows, details, status):
                 r["classified"]=None
             result["provisional"]={"rows":items,"source":None,
                 "label":"Provisional timing · position points estimate; bonus pending" if points is not None else "Provisional timing · scoring pending"}
+            official=feature_official(rows)
+            if official is not None:
+                result["official"]=official
+                result["standings"]=feature_official_standings()
+                for r in official["rows"]:
+                    old=by_number[r["number"]]
+                    if r["number"]=="22" or (r["classified"] and r["position"]!=old["position"]):
+                        result["changes"].append({"number":r["number"],"name":r["name"],
+                            "before":old["position"],"after":r["position"] if r["classified"] else "DSQ",
+                            "points_delta":None,"seconds":0,
+                            "reason":"Technical non conformity" if r["number"]=="22" else "Reclassification",
+                            "document":"72" if r["number"]=="22" else "73"})
     return result
 
 
