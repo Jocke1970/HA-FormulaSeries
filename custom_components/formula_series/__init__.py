@@ -6,6 +6,9 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from datetime import timedelta
 import logging
 from .engine import Reader
+from .fia_index import FIAIndex
+from homeassistant.helpers.event import async_track_time_interval
+from pathlib import Path
 from .assets import install_card, CARD_URL
 
 DOMAIN="formula_series"
@@ -19,9 +22,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except OSError:
         _LOGGER.exception("Could not install bundled FormulaSeries card at %s; timing backend remains available", CARD_URL)
     reader=Reader("/share/HA-FormulaSeries/captures")
+    fia=await hass.async_add_executor_job(FIAIndex, Path(hass.config.config_dir)/"formula_series"/"fia_index.json")
     async def update():
         try:
-            return await hass.async_add_executor_job(reader.read)
+            data=await hass.async_add_executor_job(reader.read)
+            data["fia_index"]=fia.status(data)
+            return data
         except OSError as err:
             raise UpdateFailed(str(err)) from err
     coordinator=DataUpdateCoordinator(
@@ -29,6 +35,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         update_interval=timedelta(seconds=2),
     )
     await coordinator.async_config_entry_first_refresh()
+    async def check_fia(_now):
+        await hass.async_add_executor_job(fia.tick, coordinator.data)
+    entry.async_on_unload(async_track_time_interval(hass, check_fia, timedelta(minutes=1)))
     hass.data.setdefault(DOMAIN,{})[entry.entry_id]=coordinator
     await hass.config_entries.async_forward_entry_setups(entry,[Platform.SENSOR])
     return True

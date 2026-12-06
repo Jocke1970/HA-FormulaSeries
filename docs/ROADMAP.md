@@ -122,5 +122,7 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 
 - [x] First b6 implementation: manually verified Yas Marina Feature classification and championship standings from FIA docs 73–75, separate from provider timing. DSQ and NC distinct. Generic document discovery, automated extraction and revision persistence remain open; do not imply this fixture is automatic or use it for other rounds.
 
+- [x] Initial persistent FIA index polling and revision discovery on dev: 15 min pending, 1 h first day, daily through day 8; separate timer, known Yas Marina 2026 event registry, candidate only (PDF content not automatically verified). Test parser against fixtures; live HTML layout and generalized event discovery still require verification. A newer candidate must be displayed as verification pending, not automatically replace verified results.
+
 ## Release rules
 Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
