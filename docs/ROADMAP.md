@@ -3,16 +3,16 @@
 ## Development roadmap — v2026.12.0b5
 
 ### Branding
-- [ ] Adopt the approved FormulaSeries wordmark with the red stylised F, open-wheel race car, timing line and checkered motif (design approved 2026-12-05).
+- [x] Adopt the approved FormulaSeries wordmark with the red stylised F, open-wheel race car, timing line and checkered motif (design approved 2026-12-05).
 - [ ] Prepare transparent light-theme and dark-theme variants.
-- [ ] Integrate the logo into the dashboard card header, preserving compact responsive layout.
-- [ ] Add the wordmark to the GitHub README.
+- [x] Integrate the logo into the dashboard card header, preserving compact responsive layout.
+- [x] Add the wordmark to the GitHub README.
 - [ ] Prepare a square integration icon for HA/HACS/Marketplace; verify applicable brand asset requirements.
 - [ ] Prepare capture app icon and logo in the required formats, without changing collector runtime behaviour.
-- [ ] Bundle frontend assets with the integration and verify automatic deployment/update.
+- [x] Bundle frontend assets with the integration and verify automatic deployment/update.
 - [ ] Verify logo legibility in both HA themes and at small sizes.
 
-The approved image is in the project conversation; asset import and processing remain to be done.
+The approved wordmark is bundled as a cropped transparent WebP; a light backing plate maintains contrast in both themes. Dedicated dark variant, icon assets and HA theme verification remain pending.
 
 ### Race results and championship standings
 - [x] Preserve timing data and separate FIA provisional and official Sprint classifications (documents 27 and 52).
@@ -29,18 +29,18 @@ The approved image is in the project conversation; asset import and processing r
 - [ ] Verify against the Yas Marina Sprint and Feature Race captures and official classifications before beta release.
 
 ### Post-finale dashboard layout (next beta)
-- [ ] Move the podium above the timing/results table, visible by default after race completion; follow selected provisional/official classification.
-- [ ] Use a responsive two-column desktop layout: timing/results table on the left, all auxiliary expanders (post-race changes, drivers championship, teams championship, race commentary and future auxiliary sections) in a right-hand sidebar.
-- [ ] Keep the timing table wide enough for all timing columns and PTS; stack the sidebar below the table at narrow widths based on card/container width, not just viewport width.
-- [ ] Preserve independent expander states, table scrolling, classification switching and theme compatibility.
+- [x] Move the podium above the timing/results table, visible by default after race completion; follow selected provisional/official classification.
+- [x] Use a responsive two-column desktop layout: timing/results table on the left, all auxiliary expanders (post-race changes, drivers championship, teams championship, race commentary and future auxiliary sections) in a right-hand sidebar.
+- [x] Keep the timing table wide enough for all timing columns and PTS; stack the sidebar below the table at narrow widths based on card/container width, not just viewport width.
+- [x] Preserve independent expander states, table scrolling, classification switching and theme compatibility.
 - [ ] b5 development authorised during Feature Race; install only after the race. Keep deployed b4 and capture runtime unchanged.
 
 ### Session header and data freshness (next beta)
-- [ ] Track weather's last received/observed timestamp separately from timing, track status and session clock; initialise from the weather snapshot and update on weatherfeed events, resetting at session changes. Distinguish provider observation time from local reception time when both exist; never substitute a generic HA entity timestamp or fabricate an observation timestamp.
-- [ ] Show weather update time in local display time, optionally age while live; freeze the final session timestamp and do not mark archived weather as stale.
-- [ ] Show last timing update/connection freshness independently, with stale/disconnected/withheld states; avoid implying that a live connection means current weather.
-- [ ] Make the header visually session-aware: neutral waiting, green live/track clear, yellow SC/VSC/yellow flag, red suspended/red flag, neutral chequered finished/finalised. Use explicit text and icon alongside a restrained state-dependent border/gradient; preserve the FormulaSeries red brand independently.
-- [ ] Keep live indicator subtle and respect reduced-motion preferences. Distinguish connected/waiting from actual running; do not imply that green track status means a race has started.
+- [x] Track weather's last received/observed timestamp separately from timing, track status and session clock; initialise from the weather snapshot and update on weatherfeed events, resetting at session changes. Distinguish provider observation time from local reception time when both exist; never substitute a generic HA entity timestamp or fabricate an observation timestamp.
+- [x] Show weather update time in local display time, optionally age while live; freeze the final session timestamp and do not mark archived weather as stale.
+- [x] Show last timing update/connection freshness independently, with stale/disconnected/withheld states; avoid implying that a live connection means current weather.
+- [x] Make the header visually session-aware: neutral waiting, green live/track clear, yellow SC/VSC/yellow flag, red suspended/red flag, neutral chequered finished/finalised. Use explicit text and icon alongside a restrained state-dependent border/gradient; preserve the FormulaSeries red brand independently.
+- [x] Keep live indicator subtle and respect reduced-motion preferences. Distinguish connected/waiting from actual running; do not imply that green track status means a race has started.
 - [ ] Verify timestamp handling and header state transitions against the Feature Race capture after the race.
 
 ### Live verification
@@ -61,4 +61,4 @@ The approved image is in the project conversation; asset import and processing r
 - [ ] Investigate additional documented public feeds if tyre data remains absent.
 
 ## Release rules
-Keep the running collector unchanged; b4 may be installed from beta after CI. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
+Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.

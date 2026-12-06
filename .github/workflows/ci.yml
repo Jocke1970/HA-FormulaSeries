@@ -21,6 +21,7 @@ jobs:
       - run: python -m compileall -q custom_components/formula_series tools
       - run: python -m unittest discover -s tests -v
       - run: node --check custom_components/formula_series/frontend/formula-series-card.js
+      - run: node tests/test_card.cjs
   hassfest:
     runs-on: ubuntu-latest
     steps:
