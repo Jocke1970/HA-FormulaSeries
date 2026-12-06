@@ -57,7 +57,7 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 
 ### Starting grid and tyres (next cycle)
 - [ ] Dedicated staggered pre-race grid view using verified grid data, not qualifying order; handle penalties and pit-lane starts.
-- [ ] Inspect Feature Race capture for structured tyre compound, stint, age or pit-stop data. Sprint capture (3,097 records) and qualifying snapshot contain no structured tyre fields; do not infer compounds from pit visits or commentary.
+- [x] Inspect Feature Race capture for structured tyre compound, stint, age or pit-stop data. Sprint capture (3,097 records) and qualifying snapshot contain no structured tyre fields; do not infer compounds from pit visits or commentary.
 - [ ] Investigate additional documented public feeds if tyre data remains absent.
 
 ### Shortened races and time limits (b6 scoring priority)
@@ -71,8 +71,8 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 
 ### b6 — observed live UI issues
 - [ ] Fix Safety Car state mapping: during the Yas Marina Feature restart (2026-12-06 11:03 Swedish time), provider Message "SCDeployed" was displayed as green "LIVE · SCDeployed". Normalise compact provider status names and explicitly map SCDeployed to yellow "SAFETY CAR"; inspect actual VSC, SC ending and restart values in capture before mapping. Test precedence over generic Started/Running status.
-- [ ] Verify timing BEST field semantics against raw Feature data: some displayed best times increased after red-flag restart (e.g. Dürksen); distinguish provider corrections/deleted laps from partial merge or session-reset issues, rather than blindly retaining the historical minimum.
-- [ ] Verify whether the provider's weather snapshot values are current observations; b5 timestamps refer to receipt, not observation.
+- [x] Verify timing BEST field semantics against raw Feature data: some displayed best times increased after red-flag restart (e.g. Dürksen); distinguish provider corrections/deleted laps from partial merge or session-reset issues, rather than blindly retaining the historical minimum.
+- [x] Verify whether the provider's weather snapshot values are current observations; b5 timestamps refer to receipt, not observation.
 
 ### b6 — driver-specific race control and timing readability
 - [ ] Investigate the 2026-12-06 Yas Marina Feature Race black-and-white warning for car #15 Alexander Dunne (track limits, reported around 11:26 Swedish time) in captured driver status, datafeed, commentary and any available official race-control feed. Determine whether structured driver-specific warning messages exist; if only commentary is available, label its source and do not invent infringement counts.
@@ -81,6 +81,17 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 - [ ] Improve timing contrast and numeric readability in both HA themes: larger semibold tabular numbers, dark primary text in light theme, readable secondary text, subtle tinted timing-cell backgrounds with high-contrast purple/green/yellow values. Preserve status semantics and neutral missing values.
 - [ ] Make the whole POS cell visibly green/red for gained/lost positions with a legible signed delta relative to start grid; neutral if unchanged or grid unknown. Apply the same design principle to MotoGP separately.
 - [ ] Allow the timing panel more width (approximately 75/25 desktop or configurable); preserve sticky position/driver columns, responsive stacking and readable numeric columns.
+
+### b6 — verified Feature Race capture findings (6 Dec 2026)
+- [x] Inspect raw Feature archive: 3,187 records (3,096 inbound, 91 outbound), 90 full snapshots and 2,744 feed events; captured 09:05:00–10:34:53 UTC, no recorded connection errors. Archive ends before completion marker; no Finalised status observed (last state Finished).
+- [ ] Collector termination: current capture.py starts 15-minute grace only on matching Finalised snapshots. Add safe handling of persistent matching Finished without confusing Aborted/temporary suspension with completion. Test late corrections, hard limit and restart. Do not modify the currently running capture.
+- [ ] Use raw feed timestamp independently of capture receipt timestamp for data/weather/track/time/session; validate timezone (feed stamps are naive but align with UTC in this capture). First Feature snapshot 09:11:06 UTC still carried Sprint weather timestamp 2026-12-05 13:17:03.698; first current weather delta received 09:11:10 UTC. Snapshot polling must not make old source values appear fresh.
+- [ ] Map observed track values 0=clear, 1=AllClear, 2=Yellow, 4=SCDeployed, 5=Red. Aborted persisted through temporary suspension even as track went AllClear; only Started signalled resumption. VSC unobserved.
+- [ ] Preserve provider BEST corrections (not monotonic historical minimum). Car 2 changed lap 6 1:40.849 to lap 5 2:26.968 at 09:53:56 UTC; car 9 changed 1:38.930 to 1:40.398 at 10:29:44 UTC, then 1:38.976. Track history corrections without inventing their cause. 18 sector updates over 300 s during restart: distinguish extended/interrupted sector time from comparable racing time, retain raw values.
+- [ ] Use pre-start matching Feature grid (22 unique positions, snapshot 09:18:09 UTC before Started at 09:18:24); preserve through red-flag restart. Avoid previous Sprint data in first six snapshots.
+- [x] No structured tyre compound, stint, age or per-driver race-control warnings in captured feeds. InPit, PitOut, Stopped, status.ts and pits.Value present. Pit count includes suspension/SC visits; not a tyre-change counter. All snapshot Retired flags were zero, including stopped non-finishers.
+- [ ] Replay commentary for explicit timed race (10:05:02 UTC), Dunne black/white warning (10:26:25), noted track limits (10:27:44), five-second penalty (10:28:05). Preserve raw text and source; no duplicate events on snapshot/replay, no assumptions about official penalty application.
+- [ ] Finished at 10:29:44 UTC; subsequent timing correction received through at least 10:30:46 source time. Latest captured classification has Ugochukwu P1, Dunne P2, Beganovic P3, 22 completed laps. Do not reapply commentary penalty automatically to already adjusted timing. Verify official classification and scoring rules separately, including distinction between a time-limited finish and a suspended race that cannot resume.
 
 ## Release rules
 Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
