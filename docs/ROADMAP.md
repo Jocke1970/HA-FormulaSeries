@@ -57,6 +57,7 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 
 ### Starting grid and tyres (next cycle)
 - [ ] Dedicated staggered pre-race grid view using verified grid data, not qualifying order; handle penalties and pit-lane starts.
+- [ ] Show each driver's best valid qualifying time on the starting grid, plus qualifying position and optionally gap to the fastest qualifier. Join by event/session and stable driver identity, not grid position; preserve grid penalties and Sprint reversed-grid order independently. Obtain times from the matching qualifying capture or official classification, cache them per round, and display unavailable times as a dash rather than using race lap times. Handle replacement drivers and deleted qualifying times; verify against official grid and qualifying results.
 - [x] Inspect Feature Race capture for structured tyre compound, stint, age or pit-stop data. Sprint capture (3,097 records) and qualifying snapshot contain no structured tyre fields; do not infer compounds from pit visits or commentary.
 - [ ] Investigate additional documented public feeds if tyre data remains absent.
 
