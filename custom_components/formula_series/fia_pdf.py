@@ -15,10 +15,10 @@ from urllib.request import Request, urlopen
 
 MAX_PDF_BYTES = 8 * 1024 * 1024
 TIME = r"\d{1,2}(?::\d{2}){1,2}\.\d{3}"
-GAP = r"(?:\d+(?:\.\d{3})?|\d+\s+LAPS?)"
+GAP = r"(?:\d+\s+LAPS?|\d+(?:\.\d{3})?)"
 RANKED = re.compile(
     rf"^(\d+)\s+(\d+)\s+(.+?)\s+(\d+)\s+({TIME})"
-    rf"\s+(.*?)\s*(\d{{1,3}}\.\d{{3}})\s+({TIME})\s+(\d+)(?:\s+(\d+))?$", re.I
+    rf"(?:\s+({GAP})\s+({GAP}))?\s+(\d{{1,3}}\.\d{{3}})\s+({TIME})\s+(\d+)(?:\s+(\d+))?$", re.I
 )
 NC = re.compile(r"^(\d+)\s+(.+?)\s+(\d+)(?:\s+.*)?\s+DNF(?:\s+.*)?$", re.I)
 
@@ -97,15 +97,15 @@ def parse_classification(cover, body, *, document, kind, event, year, participan
             m=RANKED.fullmatch(line)
             if not m:
                 raise ValueError("Unrecognised classified row")
-            pos,n,name,laps,total,delta,speed,best,best_lap,points=m.groups()
-            gaps=re.findall(GAP,delta,re.I)
-            if " ".join(gaps)!=delta.strip() or len(gaps)!=(0 if int(pos)==1 else 2):
+            pos,n,name,laps,total,gap,interval,speed,best,best_lap,points=m.groups()
+            # Match both columns as complete tokens, not arbitrary numeric substrings.
+            if (gap is None)!=(int(pos)==1) or (interval is None)!=(int(pos)==1):
                 raise ValueError("Invalid gap columns")
             if int(pos)!=len(rows)+1 or int(laps)>distance or int(best_lap)>int(laps):
                 raise ValueError("Invalid classified position/laps")
             r={"number":n,"position":int(pos),"classification_status":"classified",
                "classified":True,"laps":int(laps),"total_time":total,
-               "gap":gaps[0] if gaps else "–","interval":gaps[1] if gaps else "–",
+               "gap":gap or "–","interval":interval or "–",
                "best":best,"best_lap":int(best_lap),"points":int(points or 0)}
         elif section=="NC":
             m=NC.fullmatch(line)

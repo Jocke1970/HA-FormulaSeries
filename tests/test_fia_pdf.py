@@ -40,6 +40,19 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(r["rows"][3]["laps"],3)
         self.assertEqual(r["rows"][-1]["classification_status"],"DSQ")
         self.assertTrue(r["rows"][1]["bonus"])
+    def test_gap_columns(self):
+        for gap,interval in (("2 LAPS","1 LAP"),("1 LAP","0.570"),("0.570","0.570")):
+            with self.subTest(gap=gap,interval=interval):
+                r=self.parse(body=BODY.replace("1 LAP 1 LAP",gap+" "+interval))
+                self.assertEqual((r["rows"][2]["gap"],r["rows"][2]["interval"]),(gap,interval))
+        for bad in ("1 LAP", "1 LAP 1 LAP 1 LAP", "0.570garbled0.570", "0.570 0.570x", "0.570 0.570 1"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.parse(body=BODY.replace("1 LAP 1 LAP",bad))
+        with self.assertRaises(ValueError):
+            self.parse(body=BODY.replace("0.570 0.570 ",""))
+        with self.assertRaises(ValueError):
+            self.parse(body=BODY.replace("1:11:24.054 97.538","1:11:24.054 0.100 0.100 97.538"))
+
     def test_fail_closed(self):
         for body in (BODY.replace("Taylor","wrong").replace("T. Driver","Z. Driver"),
                      BODY.replace("6 Robin Demo * Team C",""),
