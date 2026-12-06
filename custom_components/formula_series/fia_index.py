@@ -160,7 +160,8 @@ class FIAIndex:
         try:
             html=self.fetch(url)
             candidate=discover(html,url,kind)
-            if candidate and candidate["published_at"][:10]!=day:
+            if candidate and (candidate["published_at"][:10]<day or
+                              datetime.fromisoformat(candidate["published_at"])>now):
                 candidate=None
             previous=rec.get("candidate")
             if candidate and (not previous or (candidate["published_at"],candidate["document"]) >=

@@ -43,6 +43,16 @@ class FIATests(unittest.TestCase):
             self.assertEqual(w.status(self.view())["state"],"error")
             self.assertEqual(w.status(self.view())["candidate"]["document"],73)
 
+    def test_later_day_revision(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/"index.json"
+            now=datetime(2026,12,6,16,tzinfo=timezone.utc)
+            w=fia.FIAIndex(path,lambda url:link())
+            w.tick(self.view(),now)
+            w.fetch=lambda url:link(76,extra="revised ").replace("06.12.26","07.12.26")
+            w.tick(self.view(),now+timedelta(days=1,hours=1))
+            self.assertEqual(w.status(self.view())["candidate"]["document"],76)
+
     def test_pending_interval_and_live_guard(self):
         with tempfile.TemporaryDirectory() as temp:
             calls=[]
