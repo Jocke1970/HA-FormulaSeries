@@ -33,6 +33,8 @@ assert.match(html,/class="result-marker loss"[^>]*>DSQ/);
 assert.match(html,/class="standing-delta gain"|class="num standing-delta gain"/);
 assert.match(html,/class="num standing-delta loss"/);
 assert.match(html,/<b>242<\/b>/);
+assert.match(html,/<span class="points-change gain">\+19<\/span><b>242<\/b>/);
+assert.match(html,/<span class="points-change gain">\+10<\/span><b>320<\/b>/);
 assert.match(html,/class="points-change gain">\+19/);
 assert.match(html,/Official correction/);
 assert.match(html,/FIA doc 73/);
