@@ -48,5 +48,12 @@ The approved image is in the project conversation; asset import and processing r
 - [ ] Verify automatic session transition, live timing, driver flags and team names.
 - [ ] Review capture completeness after the race.
 
+### b6 — TV sync
+- [ ] Add adjustable presentation delay for synchronising live timing with delayed TV/stream broadcasts.
+- [ ] Delay all race-derived visual information consistently (timing, positions, flags, commentary, podium, points and live championship projections); never leak undelayed results through the header.
+- [ ] Keep raw capture and backend source timestamps undelayed; use a bounded timestamped playback buffer, with explicit buffering/insufficient-history status.
+- [ ] Provide delay controls, live/reset mode, and persistent preference; decide range and increment during implementation.
+- [ ] Test session changes, reconnects, restarts, changing delay, and end-of-session playback.
+
 ## Release rules
 Keep the running collector unchanged; b4 may be installed from beta after CI. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b4 proposed). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
