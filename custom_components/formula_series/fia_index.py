@@ -78,11 +78,11 @@ def discover(html, index_url, kind):
     return max(found, key=lambda x:(x["published_at"], x["document"])) if found else None
 
 
-def event_key(view):
+def event_key(view, events=EVENTS):
     if not view.get("matching") or str(view.get("session","")).lower() not in ("finished","finalised"):
         return None
     d=view.get("details") or {}
-    event=EVENTS.get((d.get("Season"),d.get("Round")))
+    event=events.get((d.get("Season"),d.get("Round")))
     day=str(d.get("Date",""))[:10]
     kind=event[1].get(day) if event else None
     if not kind or kind not in str(d.get("Session","")).lower():
@@ -103,9 +103,10 @@ def fetch_index(url):
 
 class FIAIndex:
     """Persist polling state; at most one due event per tick, never changes results."""
-    def __init__(self,path,fetch=fetch_index):
+    def __init__(self,path,fetch=fetch_index,verify=None):
         self.path=Path(path)
         self.fetch=fetch
+        self.verify=verify
         self.lock=threading.Lock()
         self.tick_lock=threading.Lock()
         try:
@@ -118,7 +119,12 @@ class FIAIndex:
     def status(self,view):
         key=event_key(view)
         with self.lock:
-            return copy.deepcopy(self.records.get(key,{})) if key else {}
+            record=copy.deepcopy(self.records.get(key,{})) if key else {}
+            record.pop("participants",None)
+            parsed=record.pop("parsed_candidate",None)
+            if parsed:
+                record["parsed_document"]={k:parsed[k] for k in ("document","source","sha256","validation")}
+            return record
 
     def _save(self):
         try:
@@ -143,6 +149,10 @@ class FIAIndex:
         with self.lock:
             if key and key not in self.records:
                 self.records[key]={"next_check":0,"state":"pending","candidate":None}
+            if key and self.verify and not self.records[key].get("participants"):
+                participants={str(r["number"]):r.get("full_name") for r in view.get("drivers",[]) if r.get("number") and r.get("full_name")}
+                if len(participants)==len(view.get("drivers",[])) and len(participants)>=2:
+                    self.records[key]["participants"]=participants
             due=[(k,v) for k,v in self.records.items() if isinstance(v,dict) and
                  isinstance(v.get("next_check"),(float,int)) and v["next_check"]<=stamp
                  and v.get("state")!="complete"]
@@ -167,6 +177,13 @@ class FIAIndex:
             if candidate and (not previous or (candidate["published_at"],candidate["document"]) >=
                               (previous["published_at"],previous["document"])):
                 rec["candidate"]=candidate
+            if self.verify and candidate and rec.get("participants") and (rec.get("parsed_candidate") or {}).get("source")!=candidate["source"]:
+                try:
+                    rec["parsed_candidate"]=self.verify(candidate, {"kind":kind,"cover_event":"Yas Marina","year":int(season.split()[-1])}, rec["participants"])
+                    rec["parse_error"]=None
+                except Exception as err:
+                    # PDF decoding is isolated; never replace the verified result.
+                    rec["parse_error"]=type(err).__name__+": "+str(err)[:160]
             rec["last_checked"]=now.isoformat()
             rec["state"]="candidate_found" if candidate else "pending"
             rec["error"]=None

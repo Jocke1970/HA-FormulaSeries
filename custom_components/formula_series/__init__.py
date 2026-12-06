@@ -7,6 +7,7 @@ from datetime import timedelta
 import logging
 from .engine import Reader
 from .fia_index import FIAIndex
+from .fia_pdf import verify_candidate
 from homeassistant.helpers.event import async_track_time_interval
 from pathlib import Path
 from .assets import install_card, CARD_URL
@@ -22,7 +23,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except OSError:
         _LOGGER.exception("Could not install bundled FormulaSeries card at %s; timing backend remains available", CARD_URL)
     reader=Reader("/share/HA-FormulaSeries/captures")
-    fia=await hass.async_add_executor_job(FIAIndex, Path(hass.config.config_dir)/"formula_series"/"fia_index.json")
+    fia=await hass.async_add_executor_job(lambda: FIAIndex(Path(hass.config.config_dir)/"formula_series"/"fia_index.json", verify=verify_candidate))
     async def update():
         try:
             data=await hass.async_add_executor_job(reader.read)

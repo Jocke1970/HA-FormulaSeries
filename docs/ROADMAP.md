@@ -124,5 +124,7 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 
 - [x] Initial persistent FIA index polling and revision discovery on dev: 15 min pending, 1 h first day, daily through day 8; separate timer, known Yas Marina 2026 event registry, candidate only (PDF content not automatically verified). Test parser against fixtures; live HTML layout and generalized event discovery still require verification. A newer candidate must be displayed as verification pending, not automatically replace verified results.
 
+- [x] Add conservative two-page race PDF candidate parser: verify steward cover number, event/year and session, match all car numbers and driver names, preserve NC/DSQ and fastest-lap eligibility, store candidate and SHA-256 separately. No automatic application until PDF extraction on actual bytes and championship reconciliation are verified. Synthetic parser fixtures, live direct download blocked in development environment. The current registered event is still Yas Marina only.
+
 ## Release rules
 Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
