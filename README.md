@@ -12,4 +12,6 @@ Install only from beta (testing) or main (stable). The dev branch is exclusively
 
 Beta v2026.12.0b6 adds event-scoped FIA Feature results and championship reconciliation for Yas Marina 2026, persistent FIA document monitoring and experimental PDF candidate parsing. New PDF candidates do not replace verified results automatically. Other events, live PDF verification and further timing/UI features remain pending. The capture app is unchanged.
 
+Beta v2026.12.0b7 improves standings contrast, grid movement cells and official result annotations (penalties, DSQ and position changes). Official corrections remain distinct from starting-grid movement; no scoring or collector changes.
+
 Development plans: [Roadmap](docs/ROADMAP.md).

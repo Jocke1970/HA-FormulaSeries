@@ -129,5 +129,10 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 ### b6 release scope
 - FIA result reconciliation, document discovery and experimental PDF candidate parser only. Remaining roadmap work moves to subsequent betas; no automatic application of downloaded results yet. Verify installed HA sensor/card, FIA index state and parser errors against real documents.
 
+### b7 — result and championship readability
+- [x] High-contrast full championship delta cells, stronger total points and signed points changes for drivers and teams.
+- [x] Official result-row markers for known penalties, DSQ and official position changes; expand for reason/source, separate from starting-grid delta. Feature Dunne five-second penalty from recorded commentary is already applied in provider timing; annotation only.
+- [x] Full color position cells and larger timing numbers; wider desktop timing panel. Browser/HA theme validation pending. Complete Race Control incident extraction and sector contrast remain open.
+
 ## Release rules
-Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b6). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
+Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b7). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.

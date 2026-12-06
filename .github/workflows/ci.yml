@@ -66,15 +66,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Publish b6
+      - name: Publish b7
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           VERSION=$(python -c 'import json; print(json.load(open("custom_components/formula_series/manifest.json"))["version"])')
-          [ "$VERSION" = "2026.12.0b6" ] || exit 0
-          TAG=v2026.12.0b6
+          [ "$VERSION" = "2026.12.0b7" ] || exit 0
+          TAG=v2026.12.0b7
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             exit 0
           fi
-          gh release create "$TAG" custom_components/formula_series/frontend/formula-series-card.js --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --prerelease --latest=false --notes "FIA results beta: event-scoped Yas Marina Feature classification, DSQ and championship reconciliation; persistent FIA document-index monitoring and experimental PDF candidate validation. Parsed candidates never overwrite verified results automatically. Only Yas Marina is registered; live PDF extraction and HA runtime validation pending. Race Control, timing contrast, grid, generic scoring and TV sync are deferred. Collector unchanged."
+          gh release create "$TAG" custom_components/formula_series/frontend/formula-series-card.js --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --prerelease --latest=false --notes "UI polish: high-contrast championship changes, larger points, full position cell colors, and separate official result correction and penalty badges. Feature Dunne penalty annotated from timing commentary without changing points or positions. PDF discovery remains experimental; collector unchanged."

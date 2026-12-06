@@ -305,12 +305,13 @@ def classifications(rows, details, status):
                 result["standings"]=feature_official_standings()
                 for r in official["rows"]:
                     old=by_number[r["number"]]
-                    if r["number"]=="22" or (r["classified"] and r["position"]!=old["position"]):
+                    if r["number"] in ("15","22") or (r["classified"] and r["position"]!=old["position"]):
                         result["changes"].append({"number":r["number"],"name":r["name"],
                             "before":old["position"],"after":r["position"] if r["classified"] else "DSQ",
                             "points_delta":None,"seconds":0,
                             "reason":"Technical non conformity" if r["number"]=="22" else "Reclassification",
-                            "document":"72" if r["number"]=="22" else "73"})
+                            "document":"72" if r["number"]=="22" else "73",
+                            **({"penalty_seconds":5,"penalty_reason":"Track limits · already applied in timing","penalty_source":"Timing commentary"} if r["number"]=="15" else {})})
     return result
 
 
