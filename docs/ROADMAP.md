@@ -35,8 +35,16 @@ The approved image is in the project conversation; asset import and processing r
 - [ ] Preserve independent expander states, table scrolling, classification switching and theme compatibility.
 - [ ] Implement only after the 6 December Feature Race; leave b4 release, beta, main and capture runtime unchanged before the race.
 
+### Session header and data freshness (next beta)
+- [ ] Track weather's last received/observed timestamp separately from timing, track status and session clock; initialise from the weather snapshot and update on weatherfeed events, resetting at session changes. Distinguish provider observation time from local reception time when both exist; never substitute a generic HA entity timestamp or fabricate an observation timestamp.
+- [ ] Show weather update time in local display time, optionally age while live; freeze the final session timestamp and do not mark archived weather as stale.
+- [ ] Show last timing update/connection freshness independently, with stale/disconnected/withheld states; avoid implying that a live connection means current weather.
+- [ ] Make the header visually session-aware: neutral waiting, green live/track clear, yellow SC/VSC/yellow flag, red suspended/red flag, neutral chequered finished/finalised. Use explicit text and icon alongside a restrained state-dependent border/gradient; preserve the FormulaSeries red brand independently.
+- [ ] Keep live indicator subtle and respect reduced-motion preferences. Distinguish connected/waiting from actual running; do not imply that green track status means a race has started.
+- [ ] Verify timestamp handling and header state transitions against the Feature Race capture after the race.
+
 ### Live verification
-- [ ] Evaluate b3 during the Yas Marina Feature Race on 6 December 2026.
+- [ ] Evaluate b4 during the Yas Marina Feature Race on 6 December 2026.
 - [ ] Verify automatic session transition, live timing, driver flags and team names.
 - [ ] Review capture completeness after the race.
 
