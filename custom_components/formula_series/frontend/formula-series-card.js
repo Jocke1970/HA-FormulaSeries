@@ -1,4 +1,4 @@
-/* FormulaSeries timing card 2026.12.0b5 - local Home Assistant data only */
+/* FormulaSeries timing card 2026.12.0b6 - local Home Assistant data only */
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val = v => v === "" || v == null ? "–" : esc(v);
 const nationFlag = code => /^[A-Z]{2}$/.test(code||"") ? String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))) : "";
