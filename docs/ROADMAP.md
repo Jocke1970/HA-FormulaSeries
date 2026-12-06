@@ -60,5 +60,14 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 - [ ] Inspect Feature Race capture for structured tyre compound, stint, age or pit-stop data. Sprint capture (3,097 records) and qualifying snapshot contain no structured tyre fields; do not infer compounds from pit visits or commentary.
 - [ ] Investigate additional documented public feeds if tyre data remains absent.
 
+### Shortened races and time limits (b6 scoring priority)
+- [ ] Replace the event-specific 33-lap full-distance scoring guard with season- and series-specific rules and verified scheduled distance. FIA F2 2026 Sporting Regulations V3 (24 June 2026), arts. 5.3, 6.3, 6.5: https://www.fia.com/system/files/documents/2026_fia_f2_sporting_regulations_v3_24-06-2026.pdf
+- [ ] Track scheduled laps separately from amended target, completed leader laps, remaining time and red-flag suspension; identify time-limited finish from explicit feed/official evidence, not inference alone.
+- [ ] Implement Sprint and Feature scoring tiers: fewer than 2 laps or fewer than 2 leader laps without SC/VSC intervention = no points for shortened races; below 25%, 25–<50%, 50–<75%, and >=75% use applicable tables. Respect official rounded lap count and formation-lap rules.
+- [ ] Feature tier arrays: [6,4,3,2,1], [13,10,8,6,5,4,3,2,1], [19,14,12,10,8,6,4,3,2,1], [25,18,15,12,10,8,6,4,2,1]. Sprint: [3,2,1], [5,4,3,2,1], [8,7,6,5,4,3,2,1], [10,8,6,5,4,3,2,1].
+- [ ] Fastest valid lap bonus requires at least 50% scheduled distance and eligible top-10 classification; verify official award. Do not double-count pole points.
+- [ ] Display shortened/time-limited race in header, original distance and actual completed distance, scoring tier, and conditional championship projection; pending evidence must remain unknown, not zero or official.
+- [ ] Replay Yas Marina Feature capture, especially red flag, restart, clock/finish and classification. Test threshold boundaries, missing evidence, SC/VSC, and revised FIA classification. b5 currently projects full-distance position points during running and withholds final Feature points below 33 laps; do not treat that projection as confirmed.
+
 ## Release rules
 Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
