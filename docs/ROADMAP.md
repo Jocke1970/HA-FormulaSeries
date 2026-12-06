@@ -69,5 +69,10 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 - [ ] Display shortened/time-limited race in header, original distance and actual completed distance, scoring tier, and conditional championship projection; pending evidence must remain unknown, not zero or official.
 - [ ] Replay Yas Marina Feature capture, especially red flag, restart, clock/finish and classification. Test threshold boundaries, missing evidence, SC/VSC, and revised FIA classification. b5 currently projects full-distance position points during running and withholds final Feature points below 33 laps; do not treat that projection as confirmed.
 
+### b6 — observed live UI issues
+- [ ] Fix Safety Car state mapping: during the Yas Marina Feature restart (2026-12-06 11:03 Swedish time), provider Message "SCDeployed" was displayed as green "LIVE · SCDeployed". Normalise compact provider status names and explicitly map SCDeployed to yellow "SAFETY CAR"; inspect actual VSC, SC ending and restart values in capture before mapping. Test precedence over generic Started/Running status.
+- [ ] Verify timing BEST field semantics against raw Feature data: some displayed best times increased after red-flag restart (e.g. Dürksen); distinguish provider corrections/deleted laps from partial merge or session-reset issues, rather than blindly retaining the historical minimum.
+- [ ] Verify whether the provider's weather snapshot values are current observations; b5 timestamps refer to receipt, not observation.
+
 ## Release rules
 Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
