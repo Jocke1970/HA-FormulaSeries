@@ -17,9 +17,14 @@ class CardInstallationTests(unittest.TestCase):
             target = config / "www/ha-formulaseries/formula-series-card.js"
             self.assertTrue(assets.install_card(config))
             self.assertEqual(target.read_bytes(), (package / "frontend/formula-series-card.js").read_bytes())
+            logo = target.parent / assets.LOGO_FILENAME
+            self.assertEqual(logo.read_bytes(), (package / "frontend" / assets.LOGO_FILENAME).read_bytes())
+            self.assertEqual(logo.read_bytes()[:4], b"RIFF")
+            logo_mtime = logo.stat().st_mtime_ns
             mtime = target.stat().st_mtime_ns
             self.assertFalse(assets.install_card(config))
             self.assertEqual(target.stat().st_mtime_ns, mtime)
+            self.assertEqual(logo.stat().st_mtime_ns, logo_mtime)
 
     def test_replaces_old_version_without_touching_other_resources(self):
         with tempfile.TemporaryDirectory() as temp:

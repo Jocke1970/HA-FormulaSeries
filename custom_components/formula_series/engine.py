@@ -240,6 +240,7 @@ class State:
         self.grid = {}
         self.details = {}
         self.weather = {}
+        self.received = {}
         self.session = ""
         self.track = {}
         self.clock = ""
@@ -262,6 +263,7 @@ class State:
             self.history.clear()
             self.grid.clear()
             self.weather.clear()
+            self.received.clear()
             self.comments.clear()
             self.meta.clear()
             self.track.clear()
@@ -329,6 +331,12 @@ class State:
         self.track=at("trackfeed",1,{}) or {}
         self.clock=str(at("timefeed",2,"") or "")
         self.clock_running=bool(at("timefeed",1,False))
+        for key, present in (("weather",bool(self.weather)),("track",bool(self.track)),
+                             ("clock",at("timefeed",2) is not None),("timing",bool(at("data",2,{})))):
+            if present:
+                self.received[key]=self.last_frame
+            else:
+                self.received.pop(key,None)
         comments=at("commentaryfeed",0,[])
         if isinstance(comments,list):
             self.comments=[str(c) for c in comments][-30:]
@@ -351,17 +359,23 @@ class State:
             d=a[2]
             self.data_withheld=bool(d.get("DataWithheld",self.data_withheld))
             self.rows(d.get("lines",[]),replace=False)
+            if d.get("lines"):
+                self.received["timing"]=self.last_frame
         elif name=="statsfeed" and len(a)>1 and isinstance(a[1],dict):
             self.rows(a[1].get("lines",[]),stats=True)
         elif name=="sessionfeed" and len(a)>1:
             self.update_status(a[1])
         elif name=="trackfeed" and len(a)>1 and isinstance(a[1],dict):
             self.track=merge(self.track,a[1])
-        elif name=="weatherfeed" and len(a)>2:
+            if a[1]:
+                self.received["track"]=self.last_frame
+        elif name=="weatherfeed" and len(a)>2 and a[1] and a[2] is not None:
             self.weather[str(a[1])]=a[2]
+            self.received["weather"]=self.last_frame
         elif name=="timefeed" and len(a)>2:
             self.clock_running=bool(a[1])
             self.clock=str(a[2])
+            self.received["clock"]=self.last_frame
         else:
             self.unknown[name]=self.unknown.get(name,0)+1
 
@@ -410,6 +424,7 @@ class State:
         return {"results":results,"session":self.session if matching else "Waiting",
                 "details":self.details,"expected":expected,"matching":matching,
                 "drivers":rows if matching else [],"weather":self.weather if matching else {},
+                "received_at":dict(self.received) if matching else {},
                 "track":self.track if matching else {},"clock":self.clock if matching else "",
                 "clock_running":self.clock_running if matching else False,
                 "comments":self.comments[-12:] if matching else [],

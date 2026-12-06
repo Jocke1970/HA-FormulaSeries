@@ -9,7 +9,7 @@ class TimingSensor(CoordinatorEntity,SensorEntity):
     _attr_name="FormulaSeries F2 Timing"
     _attr_unique_id="formula_series_f2_timing"
     _attr_icon="mdi:flag-checkered"
-    _unrecorded_attributes=frozenset({"results","drivers","comments","weather","track","details","expected","clock","clock_running","last_frame","last_update","frames","fastest","capture_path","lap"})
+    _unrecorded_attributes=frozenset({"results","drivers","comments","weather","track","details","expected","clock","clock_running","last_frame","last_update","received_at","frames","fastest","capture_path","lap"})
     @property
     def native_value(self):
         return self.coordinator.data.get("session") or "Waiting"

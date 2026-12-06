@@ -65,15 +65,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Publish b4
+      - name: Publish b5
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           VERSION=$(python -c 'import json; print(json.load(open("custom_components/formula_series/manifest.json"))["version"])')
-          [ "$VERSION" = "2026.12.0b4" ] || exit 0
-          TAG=v2026.12.0b4
+          [ "$VERSION" = "2026.12.0b5" ] || exit 0
+          TAG=v2026.12.0b5
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             exit 0
           fi
-          gh release create "$TAG" custom_components/formula_series/frontend/formula-series-card.js --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --prerelease --latest=false --notes "Separate provisional and official Sprint classifications, steward changes, podium, race points, post-Sprint standings and Feature points projection. Timing colors. Feature official results and branding pending. Collector unchanged."
+          gh release create "$TAG" custom_components/formula_series/frontend/formula-series-card.js --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --prerelease --latest=false --notes "Responsive dashboard, visible podium, state-aware header, independent capture receipt timestamps and approved dashboard logo. Collector and scoring unchanged; official Feature data and TV sync pending."

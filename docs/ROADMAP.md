@@ -1,6 +1,6 @@
 # FormulaSeries roadmap
 
-## Next development cycle — v2026.12.0b4 (proposed)
+## Development roadmap — v2026.12.0b5
 
 ### Branding
 - [ ] Adopt the approved FormulaSeries wordmark with the red stylised F, open-wheel race car, timing line and checkered motif (design approved 2026-12-05).
@@ -33,7 +33,7 @@ The approved image is in the project conversation; asset import and processing r
 - [ ] Use a responsive two-column desktop layout: timing/results table on the left, all auxiliary expanders (post-race changes, drivers championship, teams championship, race commentary and future auxiliary sections) in a right-hand sidebar.
 - [ ] Keep the timing table wide enough for all timing columns and PTS; stack the sidebar below the table at narrow widths based on card/container width, not just viewport width.
 - [ ] Preserve independent expander states, table scrolling, classification switching and theme compatibility.
-- [ ] Implement only after the 6 December Feature Race; leave b4 release, beta, main and capture runtime unchanged before the race.
+- [ ] b5 development authorised during Feature Race; install only after the race. Keep deployed b4 and capture runtime unchanged.
 
 ### Session header and data freshness (next beta)
 - [ ] Track weather's last received/observed timestamp separately from timing, track status and session clock; initialise from the weather snapshot and update on weatherfeed events, resetting at session changes. Distinguish provider observation time from local reception time when both exist; never substitute a generic HA entity timestamp or fabricate an observation timestamp.
@@ -55,5 +55,10 @@ The approved image is in the project conversation; asset import and processing r
 - [ ] Provide delay controls, live/reset mode, and persistent preference; decide range and increment during implementation.
 - [ ] Test session changes, reconnects, restarts, changing delay, and end-of-session playback.
 
+### Starting grid and tyres (next cycle)
+- [ ] Dedicated staggered pre-race grid view using verified grid data, not qualifying order; handle penalties and pit-lane starts.
+- [ ] Inspect Feature Race capture for structured tyre compound, stint, age or pit-stop data. Sprint capture (3,097 records) and qualifying snapshot contain no structured tyre fields; do not infer compounds from pit visits or commentary.
+- [ ] Investigate additional documented public feeds if tyre data remains absent.
+
 ## Release rules
-Keep the running collector unchanged; b4 may be installed from beta after CI. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b4 proposed). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
+Keep the running collector unchanged; b4 may be installed from beta after CI. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.

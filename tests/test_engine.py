@@ -73,6 +73,30 @@ class StateTests(unittest.TestCase):
         self.assertFalse(s.view({"start":"2026-12-05T12:15:00Z","kind":"sprint_race"})["matching"])
         self.event(s,"racedetailsfeed",["t",{"Date":"2026-12-05","Session":"Sprint Race"}])
         self.assertFalse(s.drivers)
+    def test_independent_receipt_times(self):
+        s=engine.State()
+        def event(at,name,args):
+            s.apply({"at":at,"direction":"in","payload":{"M":[{"M":name,"A":args}]}})
+        event("2026-12-06T09:05:00Z","racedetailsfeed",["t",{"Date":"2026-12-06","Session":"Feature Race"}])
+        event("2026-12-06T09:05:01Z","weatherfeed",["t","airtemp",25.5])
+        event("2026-12-06T09:05:02Z","datafeed",["t",0,{"lines":[{"driver":{"RacingNumber":"7"}}]}])
+        event("2026-12-06T09:05:03Z","trackfeed",["t",{"Message":"Clear"}])
+        event("2026-12-06T09:05:04Z","timefeed",["t",True,"00:01:00"])
+        self.assertEqual(s.view()["received_at"],{"weather":"2026-12-06T09:05:01Z","timing":"2026-12-06T09:05:02Z","track":"2026-12-06T09:05:03Z","clock":"2026-12-06T09:05:04Z"})
+        event("2026-12-06T09:05:05Z","weatherfeed",["t","airtemp",None])
+        self.assertEqual(s.view()["received_at"]["weather"],"2026-12-06T09:05:01Z")
+        event("2026-12-06T09:05:06Z","racedetailsfeed",["t",{"Date":"2026-12-06","Session":"Qualifying"}])
+        self.assertEqual(s.view()["received_at"],{})
+
+    def test_snapshot_receipt_time(self):
+        s=engine.State()
+        s.apply({"direction":"in","at":"2026-12-06T09:05:00Z","payload":{"R":{
+            "racedetailsfeed":["t",{"Date":"2026-12-06","Session":"Feature Race"}],
+            "data":["t",{},{"7":{"driver":{"RacingNumber":"7"}}}],
+            "weatherfeed":["t",{"airtemp":25.5}]
+        }}})
+        self.assertEqual(s.view()["received_at"],{"weather":"2026-12-06T09:05:00Z","timing":"2026-12-06T09:05:00Z"})
+
     def test_tail_and_partial_line(self):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/"F2/2026/2026-12-05_sprint_race"

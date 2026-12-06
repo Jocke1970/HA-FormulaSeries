@@ -30,3 +30,6 @@ Driver team and sporting nationality are bundled from FIA Yas Marina document 8 
 
 ## b4 results
 FIA documents 27 and 52 are bundled as separate Sprint classifications for Yas Marina only. Original timing frames and driver rows are unchanged. The card defaults to official when available; the result switch, podium and changes section retain the provisional version. Official post-Sprint championship baseline (5 Dec 2026) is bundled. Feature projection uses only full-distance position points (no fastest-lap bonus or countback); official Feature classification, shortened-race rules and automatic source retrieval are pending. Missing provider timing color flags remain neutral. Branding assets remain on the roadmap.
+
+## b5 dashboard
+Podium above results, auxiliary sections on the right at card widths of 1000px or more; stacked at narrow widths. Header follows session and track status. Weather, timing, track and clock display independent capture receipt timestamps, not provider observation times. Logo deployed with the card; resource URL unchanged. TV sync, start grid, official Feature results and tyre discovery remain pending.
