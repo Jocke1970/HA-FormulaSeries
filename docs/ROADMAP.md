@@ -74,5 +74,13 @@ The approved wordmark is bundled as a cropped transparent WebP; a light backing 
 - [ ] Verify timing BEST field semantics against raw Feature data: some displayed best times increased after red-flag restart (e.g. Dürksen); distinguish provider corrections/deleted laps from partial merge or session-reset issues, rather than blindly retaining the historical minimum.
 - [ ] Verify whether the provider's weather snapshot values are current observations; b5 timestamps refer to receipt, not observation.
 
+### b6 — driver-specific race control and timing readability
+- [ ] Investigate the 2026-12-06 Yas Marina Feature Race black-and-white warning for car #15 Alexander Dunne (track limits, reported around 11:26 Swedish time) in captured driver status, datafeed, commentary and any available official race-control feed. Determine whether structured driver-specific warning messages exist; if only commentary is available, label its source and do not invent infringement counts.
+- [ ] Show a high-contrast black/white diagonal flag icon next to the affected driver's name with accessible text and details (reason, lap/time, source if provided). Treat warnings separately from track-wide flags and time penalties; never change classification or points merely because a warning is issued.
+- [ ] Maintain timestamped, deduplicated driver-specific incident history per session; support explicit penalty notices, changes and corrections, reset at session transition, and replay consistently through the TV-sync buffer. Verify against raw Feature Race data before claiming support.
+- [ ] Improve timing contrast and numeric readability in both HA themes: larger semibold tabular numbers, dark primary text in light theme, readable secondary text, subtle tinted timing-cell backgrounds with high-contrast purple/green/yellow values. Preserve status semantics and neutral missing values.
+- [ ] Make the whole POS cell visibly green/red for gained/lost positions with a legible signed delta relative to start grid; neutral if unchanged or grid unknown. Apply the same design principle to MotoGP separately.
+- [ ] Allow the timing panel more width (approximately 75/25 desktop or configurable); preserve sticky position/driver columns, responsive stacking and readable numeric columns.
+
 ## Release rules
 Keep the running collector unchanged; b5 may be installed from beta after CI and the Feature Race. Development on dev, CI before promotion to beta, install only from beta or main. Calendar-based versions (v2026.12.0b5). Keep the permanent dashboard resource URL without version query parameters. No stable release until verified.
