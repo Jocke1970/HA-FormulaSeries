@@ -10,4 +10,6 @@ Release flow: dev -> beta -> main.
 
 Install only from beta (testing) or main (stable). The dev branch is exclusively for development and CI. UI installation: see [docs/UI.md](docs/UI.md).
 
+Beta v2026.12.0b6 adds event-scoped FIA Feature results and championship reconciliation for Yas Marina 2026, persistent FIA document monitoring and experimental PDF candidate parsing. New PDF candidates do not replace verified results automatically. Other events, live PDF verification and further timing/UI features remain pending. The capture app is unchanged.
+
 Development plans: [Roadmap](docs/ROADMAP.md).
